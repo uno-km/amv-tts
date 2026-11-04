@@ -24,7 +24,7 @@ import numpy as np
 from .audio import AudioBuffer
 from .exceptions import TTSModelLoadError, TTSInferenceError
 
-logger = logging.getLogger("termux_tts.engine_sherpa_capi")
+logger = logging.getLogger("amv_tts.engine_sherpa_capi")
 
 # ---------------------------------------------------------------------------
 # C-API Type Definitions matching sherpa-onnx/c-api/c-api.h
@@ -470,7 +470,7 @@ class SherpaResidentManager:
         raise TTSModelLoadError(
             f"[FAIL-FAST] Neural speech model for language '{lang}' ({lang_name}) is not installed.\n\n"
             f"  To install this model automatically, run:\n"
-            f"      termux-tts install --models {lang}\n\n"
+            f"      amv-tts install --models {lang}\n\n"
             f"  Or manually download via git clone:\n"
             f"      git clone https://huggingface.co/{repo} {canonical_dest}\n\n"
             f"  After installation, re-run your synthesis command!"

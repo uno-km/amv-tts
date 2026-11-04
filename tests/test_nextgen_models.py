@@ -5,9 +5,9 @@ import pytest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-import termux_tts
-from termux_tts.exceptions import TTSModelLoadError, TTSInferenceError
-from termux_tts.engine_sherpa import SherpaNeuralEngine
+import amv_tts
+from amv_tts.exceptions import TTSModelLoadError, TTSInferenceError
+from amv_tts.engine_sherpa import SherpaNeuralEngine
 
 
 def test_kokoro_model_search_fail_fast(tmp_path):
@@ -16,7 +16,7 @@ def test_kokoro_model_search_fail_fast(tmp_path):
         with pytest.raises(TTSModelLoadError) as exc_info:
             SherpaNeuralEngine(model_path=str(tmp_path), model_type="kokoro")
         assert "Kokoro model assets" in str(exc_info.value)
-        assert "termux-tts install --models kokoro" in str(exc_info.value)
+        assert "amv-tts install --models kokoro" in str(exc_info.value)
 
 
 def test_supertonic_model_search_fail_fast(tmp_path):
@@ -25,7 +25,7 @@ def test_supertonic_model_search_fail_fast(tmp_path):
         with pytest.raises(TTSModelLoadError) as exc_info:
             SherpaNeuralEngine(model_path=str(tmp_path), model_type="supertonic")
         assert "Supertonic model assets" in str(exc_info.value)
-        assert "termux-tts install --models supertonic" in str(exc_info.value)
+        assert "amv-tts install --models supertonic" in str(exc_info.value)
 
 
 def test_melo_model_search_fail_fast(tmp_path):
@@ -34,7 +34,7 @@ def test_melo_model_search_fail_fast(tmp_path):
         with pytest.raises(TTSModelLoadError) as exc_info:
             SherpaNeuralEngine(model_path=str(tmp_path), model_type="melo")
         assert "MeloTTS model assets" in str(exc_info.value)
-        assert "termux-tts install --models melo" in str(exc_info.value)
+        assert "amv-tts install --models melo" in str(exc_info.value)
 
 
 def test_kokoro_model_asset_resolution(tmp_path):
@@ -90,7 +90,7 @@ def test_melo_model_asset_resolution(tmp_path):
 
 
 def test_gateway_load_dispatch_nextgen(tmp_path):
-    """Test unified gateway termux_tts.load() dispatches to nextgen engines."""
+    """Test unified gateway amv_tts.load() dispatches to nextgen engines."""
     k_dir = tmp_path / "kokoro-int8-en-v0_19"
     k_dir.mkdir()
     (k_dir / "model.onnx").write_text("fake onnx")
@@ -98,6 +98,6 @@ def test_gateway_load_dispatch_nextgen(tmp_path):
     (k_dir / "tokens.txt").write_text("fake tokens")
 
     with patch.object(SherpaNeuralEngine, "_find_binary", return_value="/mock/bin"):
-        eng = termux_tts.load(engine="kokoro", model=str(k_dir))
+        eng = amv_tts.load(engine="kokoro", model=str(k_dir))
         assert isinstance(eng.synth_engine, SherpaNeuralEngine)
         assert eng.synth_engine.model_type == "kokoro"

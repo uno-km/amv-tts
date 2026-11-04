@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Production-Grade Korean Grapheme-to-Phoneme (G2P) Engine for termux-tts.
+Production-Grade Korean Grapheme-to-Phoneme (G2P) Engine for amv-tts.
 Strict adherence to National Institute of Korean Language (국립국어원) Standard Pronunciation Rules.
 Implements:
 1. Neutralization (평폐쇄음화 및 겹받침 단순화, 제8/9항)

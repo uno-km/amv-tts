@@ -1,26 +1,26 @@
-# Termux-TTS (Python)
+# AMV-TTS (Python)
 
-[![PyPI](https://img.shields.io/pypi/v/termux-tts.svg?style=flat-square&color=0369a1)](https://pypi.org/project/termux-tts/)
-[![Python](https://img.shields.io/pypi/pyversions/termux-tts.svg?style=flat-square)](https://pypi.org/project/termux-tts/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-004499.svg?style=flat-square)](https://github.com/uno-km/termux-tts)
+[![PyPI](https://img.shields.io/pypi/v/amv-tts.svg?style=flat-square&color=0369a1)](https://pypi.org/project/amv-tts/)
+[![Python](https://img.shields.io/pypi/pyversions/amv-tts.svg?style=flat-square)](https://pypi.org/project/amv-tts/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-004499.svg?style=flat-square)](https://github.com/uno-km/amv-tts)
 
 > Production-Grade 4-Tier On-Device Speech Synthesis Framework for Mobile & Edge (Zero-Dependency DSP Formant, C++ Vulkan GPU Neural Engine & Android Native Voice Bridge)
 
 ## Installation
 
 ```bash
-pip install termux-tts
+pip install amv-tts
 ```
 
 ### 1-Click Automated Engine Provisioning
 ```bash
-termux-tts install --tier high
+amv-tts install --tier high
 ```
 
 ## Quickstart
 
 ```python
-import termux_tts as tts
+import amv_tts as tts
 
 # 1. Studio Vulkan GPU Neural Engine
 with tts.load(engine="vulkan", model_tier="high") as engine:
@@ -48,7 +48,7 @@ with tts.load(engine="native", language="en") as engine:
 
 ## Documentation
 - [Official Documentation & API Reference](https://uno-km.vercel.app/lib/tts/)
-- [GitHub Repository](https://github.com/uno-km/termux-tts)
+- [GitHub Repository](https://github.com/uno-km/amv-tts)
 
 ## License
 Apache-2.0 License. Copyright (c) 2026 Eunho Kim (@uno-km).

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-AMEVA Unified Distributed RPC Cluster Orchestration Cold Tests for termux-tts.
+AMEVA Unified Distributed RPC Cluster Orchestration Cold Tests for amv-tts.
 Strict Protocol: Zero-Silent-Fallback & Fail-Fast Verification.
 Component: [TTS-CLUSTER]
 """
@@ -12,19 +12,19 @@ from pathlib import Path
 from unittest.mock import patch, MagicMock
 import pytest
 
-import termux_tts as tts
-from termux_tts.exceptions import (
+import amv_tts as tts
+from amv_tts.exceptions import (
     ClusterConnectionError,
     ClusterConfigurationError,
 )
-from termux_tts.cluster import (
+from amv_tts.cluster import (
     parse_cluster_rpc_spec,
     verify_rpc_cluster_nodes,
     verify_rpc_cluster_health,
 )
-from termux_tts.engine import TTSEngine, load
-from termux_tts.engine_sherpa import SherpaNeuralEngine
-from termux_tts.cli import main
+from amv_tts.engine import TTSEngine, load
+from amv_tts.engine_sherpa import SherpaNeuralEngine
+from amv_tts.cli import main
 
 
 def test_parse_cluster_rpc_spec_valid():
@@ -101,8 +101,8 @@ def test_verify_rpc_cluster_health_reporting():
 
 def test_tts_engine_load_cluster_kwargs():
     """Verify load() correctly passes cluster kwargs to SherpaNeuralEngine."""
-    with patch("termux_tts.engine.SherpaNeuralEngine") as MockSherpa, \
-         patch("termux_tts.engine.bind_tts_hardware"):
+    with patch("amv_tts.engine.SherpaNeuralEngine") as MockSherpa, \
+         patch("amv_tts.engine.bind_tts_hardware"):
         mock_sherpa_inst = MagicMock()
         MockSherpa.return_value = mock_sherpa_inst
 
@@ -129,7 +129,7 @@ def test_sherpa_neural_engine_cluster_args_and_preflight(tmp_path):
              "tokens": str(tmp_path / "tokens.txt"),
              "model_name": "mock-vits",
          }), \
-         patch("termux_tts.engine_sherpa.verify_rpc_cluster_nodes") as mock_verify:
+         patch("amv_tts.engine_sherpa.verify_rpc_cluster_nodes") as mock_verify:
 
         engine = SherpaNeuralEngine(
             model_path=str(tmp_path),
@@ -140,7 +140,7 @@ def test_sherpa_neural_engine_cluster_args_and_preflight(tmp_path):
         assert engine.rpc == "192.0.2.11:50052,192.0.2.12:50052"
 
         with patch("subprocess.run") as mock_run, \
-             patch("termux_tts.engine_sherpa.AudioBuffer") as mock_ab:
+             patch("amv_tts.engine_sherpa.AudioBuffer") as mock_ab:
             def fake_run(cmd, *args, **kwargs):
                 for arg in cmd:
                     if arg.startswith("--output-filename="):
@@ -174,7 +174,7 @@ def test_sherpa_neural_engine_cluster_args_and_preflight(tmp_path):
 def test_cli_cluster_flags_parsing(monkeypatch):
     """Verify CLI parses cluster arguments."""
     test_args = [
-        "termux-tts",
+        "amv-tts",
         "synth",
         "-t",
         "Hello Unified Cluster TTS",
@@ -189,7 +189,7 @@ def test_cli_cluster_flags_parsing(monkeypatch):
     ]
     monkeypatch.setattr(sys, "argv", test_args)
 
-    with patch("termux_tts.cli.load") as mock_load:
+    with patch("amv_tts.cli.load") as mock_load:
         mock_engine = MagicMock()
         mock_res = MagicMock(
             backend="SHERPA_RPC",

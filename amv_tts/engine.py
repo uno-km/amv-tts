@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Unified 4-Tier Multi-Backend TTS Gateway for termux-tts:
+Unified 4-Tier Multi-Backend TTS Gateway for amv-tts:
 - Tier 1: Pure Parametric DSP Formant Synthesizer Engine (ParametricDSPEngine - 0MB Zero-Dependency)
 - Tier 2: Android System Native Samsung/Google Voice Engine Bridge (NativeAndroidEngine - 0MB OS IPC)
 - Tier 3: Authentic C++ Isolated Sherpa-ONNX VITS Neural Vocoder (SherpaNeuralEngine - Deep Learning)
@@ -34,7 +34,7 @@ from .hardware import (
     ERROR_AMEVA_TTS_E001,
 )
 
-logger = logging.getLogger("termux_tts.engine")
+logger = logging.getLogger("amv_tts.engine")
 
 
 QUALITY_PRESETS = {
@@ -234,7 +234,7 @@ class TTSEngine:
                 "[FAIL-FAST] No TTS voice engine available. Neural speech model is not installed, "
                 "and native Android TTS engine is unavailable.\n"
                 "  To install official neural models automatically, run:\n"
-                "      termux-tts install\n"
+                "      amv-tts install\n"
             )
         else:
             raise TTSInferenceError(

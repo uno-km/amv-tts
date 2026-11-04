@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-termux_tts.control.errors
-termux-tts 패키지 고유 오류 정의.
+amv_tts.control.errors
+amv-tts 패키지 고유 오류 정의.
 
 공통 AmevaError 하위 클래스로 정의하여 render_from_exception()과 호환됩니다.
 """

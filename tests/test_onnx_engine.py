@@ -8,9 +8,9 @@ import os
 import pytest
 import numpy as np
 
-import termux_tts as tts
-from termux_tts.engine_onnx import ONNXNeuralEngine
-from termux_tts.exceptions import TTSModelLoadError, TTSInferenceError
+import amv_tts as tts
+from amv_tts.engine_onnx import ONNXNeuralEngine
+from amv_tts.exceptions import TTSModelLoadError, TTSInferenceError
 
 def test_onnx_engine_missing_model_fail_fast():
     """Verify ONNXNeuralEngine raises TTSModelLoadError when model_path is None or onnxruntime missing."""

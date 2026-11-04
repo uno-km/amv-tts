@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-AMEVA On-Device Zero-Dependency Acoustic Voice Adaptor for termux-tts.
+AMEVA On-Device Zero-Dependency Acoustic Voice Adaptor for amv-tts.
 
 Architectural Contract:
 - Transforms synthesized speech waveforms to match the target speaker's
@@ -18,7 +18,7 @@ import numpy as np
 
 from .speaker_profile import SpeakerProfile, SpeakerProfileEngine, ProfileNotFoundError
 
-logger = logging.getLogger("termux_tts.acoustic_adaptor")
+logger = logging.getLogger("amv_tts.acoustic_adaptor")
 
 
 def pure_numpy_phase_vocoder(

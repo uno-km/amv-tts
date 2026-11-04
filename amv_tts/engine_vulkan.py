@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Vulkan GPU Neural Speech Synthesis Engine for termux-tts.
+Vulkan GPU Neural Speech Synthesis Engine for amv-tts.
 Runs 100% on-device neural inference using Vulkan Compute Shaders.
 Supports:
 1. Piper VITS NCNN (via sherpa-ncnn-offline-tts CLI compute shaders)
@@ -29,7 +29,7 @@ from .exceptions import TTSModelLoadError, TTSInferenceError, VulkanInitializati
 from .hardware import get_clean_execution_env
 from .tokenizer_melo import MeloTokenizer
 
-logger = logging.getLogger("termux_tts.engine_vulkan")
+logger = logging.getLogger("amv_tts.engine_vulkan")
 
 
 @dataclass

@@ -9,11 +9,11 @@ from pathlib import Path
 from unittest.mock import patch, MagicMock
 import numpy as np
 
-import termux_tts
-from termux_tts.exceptions import TTSModelLoadError, VulkanInitializationError, TTSInferenceError
-from termux_tts.engine_vulkan import VulkanNeuralEngine, VulkanResult
-from termux_tts.tokenizer_melo import MeloTokenizer
-from termux_tts.audio import AudioBuffer
+import amv_tts
+from amv_tts.exceptions import TTSModelLoadError, VulkanInitializationError, TTSInferenceError
+from amv_tts.engine_vulkan import VulkanNeuralEngine, VulkanResult
+from amv_tts.tokenizer_melo import MeloTokenizer
+from amv_tts.audio import AudioBuffer
 
 
 def test_melo_tokenizer_build_inputs():
@@ -95,8 +95,8 @@ def test_melo_vulkan_plan1_ncnn_fallback_to_plan2(tmp_path):
         assert engine.backend == "VULKAN_GPU_MNN_MELO"
 
 
-def test_termux_tts_load_melo_vulkan_dispatch(tmp_path):
-    """Verify termux_tts.load(engine='melo', device='vulkan') routes to VulkanNeuralEngine."""
+def test_amv_tts_load_melo_vulkan_dispatch(tmp_path):
+    """Verify amv_tts.load(engine='melo', device='vulkan') routes to VulkanNeuralEngine."""
     fake_mnn = tmp_path / "melo.mnn"
     fake_mnn.write_bytes(b"MNN_MODEL")
     fake_bin = tmp_path / "melo-mnn-cli"
@@ -112,9 +112,9 @@ def test_termux_tts_load_melo_vulkan_dispatch(tmp_path):
     mock_adapter.return_value.resolve_diagnostic_report.return_value = mock_report
 
     with patch.object(VulkanNeuralEngine, "_find_binary", return_value=str(fake_bin)):
-        with patch("termux_tts.hardware._resolve_ameva_runtime", return_value=MagicMock()), patch("ameva_device.runtime_guard.installed_runtime_version", return_value="2.8.1"):
-            with patch("termux_tts.hardware.bind_tts_hardware", return_value=None):
+        with patch("amv_tts.hardware._resolve_ameva_runtime", return_value=MagicMock()), patch("ameva_device.runtime_guard.installed_runtime_version", return_value="2.8.1"):
+            with patch("amv_tts.hardware.bind_tts_hardware", return_value=None):
                 with patch.dict("sys.modules", {"ameva_runtime.adapters": MagicMock(TtsAdapter=mock_adapter)}):
-                    eng = termux_tts.load(model=str(tmp_path), engine="melo", device="vulkan")
+                    eng = amv_tts.load(model=str(tmp_path), engine="melo", device="vulkan")
                     assert isinstance(eng.synth_engine, VulkanNeuralEngine)
                     assert eng.synth_engine.model_type == "melo"

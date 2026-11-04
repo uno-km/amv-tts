@@ -12,12 +12,12 @@ import pytest
 
 import importlib
 
-from termux_tts import hardware
-from termux_tts.exceptions import PlatformNotSupportedError, RuntimeRequiredError
+from amv_tts import hardware
+from amv_tts.exceptions import PlatformNotSupportedError, RuntimeRequiredError
 
 
 # import_module returns the module even if the package __init__ re-exports a function named like it
-cli_main_module = importlib.import_module("termux_tts.cli")
+cli_main_module = importlib.import_module("amv_tts.cli")
 
 
 def _runtime(version):
@@ -31,7 +31,7 @@ def test_explicit_gpu_without_runtime_stops(device):
             hardware.resolve_device_backend(device)
     text = str(info.value)
     assert isinstance(info.value, PlatformNotSupportedError)
-    assert "[AMU_ERR_RUNTIME_REQUIRED] termux-tts:" in text
+    assert "[AMU_ERR_RUNTIME_REQUIRED] amv-tts:" in text
     assert "not installed" in text
     assert "no CPU fallback was used" in text
     assert "AMUDA" in text
@@ -63,7 +63,7 @@ def test_missing_sdk_is_an_explicit_error_not_a_fallback():
 
 
 def test_cli_exits_69_with_explanation_on_stderr(capsys):
-    err = RuntimeRequiredError("[AMU_ERR_RUNTIME_REQUIRED] termux-tts: test")
+    err = RuntimeRequiredError("[AMU_ERR_RUNTIME_REQUIRED] amv-tts: test")
     with patch.object(cli_main_module, "_main_impl", side_effect=err):
         code = cli_main_module.main()
     captured = capsys.readouterr()

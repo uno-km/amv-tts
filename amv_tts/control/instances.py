@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-termux_tts.control.instances
+amv_tts.control.instances
 InstanceRegistry 연동 — DSP / ONNX / Native 엔진을 각각 Instance로 표현.
 
 TTS Instance 정책:
@@ -19,7 +19,7 @@ from pathlib import Path
 from ameva_component import InstanceRegistry
 from ameva_component.instance import ControlMode, InstanceState, InstanceStatus
 
-COMPONENT_ID = "termux-tts"
+COMPONENT_ID = "amv-tts"
 
 # TTS 엔진별 고정 Instance ID
 INSTANCE_DSP    = "tts-dsp"

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0 OR Commercial-License
  */
 /**
- * termux-tts Node.js SDK
+ * amv-tts Node.js SDK
  * Secure On-Device Speech Synthesis Binding (CWE-94 Remediation).
  */
 
@@ -50,7 +50,7 @@ class TTSEngine {
         return new Promise((resolve, reject) => {
             const pythonDriver = `
 import sys, json
-import termux_tts as tts
+import amv_tts as tts
 
 try:
     data = json.loads(sys.stdin.read())

@@ -7,13 +7,13 @@ import time
 import numpy as np
 import pytest
 
-from termux_tts.acoustic_adaptor import (
+from amv_tts.acoustic_adaptor import (
     pure_numpy_phase_vocoder,
     pure_numpy_pitch_shift,
     pure_numpy_spectral_shaping,
     adapt_waveform_to_profile,
 )
-from termux_tts.speaker_profile import SpeakerProfile, EMBEDDING_DIM
+from amv_tts.speaker_profile import SpeakerProfile, EMBEDDING_DIM
 
 
 def test_phase_vocoder_duration():

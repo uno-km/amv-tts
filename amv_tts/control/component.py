@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-termux_tts.control.component
+amv_tts.control.component
 AMEVA Component Protocol v1 — TTSControl
 
 기존 TTSEngine.doctor() Adapter 연결.
@@ -26,17 +26,17 @@ from ameva_component.control import ComponentControl
 
 class TTSControl(ComponentControl):
     """
-    termux-tts ComponentControl.
+    amv-tts ComponentControl.
     Model/Voice 분리: model_id=piper-ko / voice_id=ko-speaker-01
     기존 engine.py TTSEngine은 Adapter로 연결합니다.
     """
 
-    COMPONENT_ID   = "termux-tts"
+    COMPONENT_ID   = "amv-tts"
     COMPONENT_TYPE = "tts"
     CAPABILITIES   = ("audio.synthesize", "voice.list")
 
     DEFAULT_MODELS_DIR = Path.home() / ".cache" / "termux-tts" / "models"
-    DEFAULT_PID_FILE   = Path.home() / ".local" / "run" / "termux-tts.pid"
+    DEFAULT_PID_FILE   = Path.home() / ".local" / "run" / "amv-tts.pid"
 
     def __init__(self, models_dir: Path | None = None) -> None:
         self._models_dir = models_dir or self.DEFAULT_MODELS_DIR
@@ -45,12 +45,12 @@ class TTSControl(ComponentControl):
         self._inst_reg   = InstanceRegistry(self.COMPONENT_ID)
         self._act_lock   = ActivationLock()
         # Phase 4: Heartbeat Writer
-        from termux_tts.control.status import TTSStatusWriter
+        from amv_tts.control.status import TTSStatusWriter
         self._heartbeat = TTSStatusWriter(self)
 
     def _get_version(self) -> str:
         try:
-            from termux_tts import __version__; return __version__
+            from amv_tts import __version__; return __version__
         except Exception: return "1.1.2"
 
     def component_info(self) -> dict:
@@ -80,7 +80,7 @@ class TTSControl(ComponentControl):
         dsp_available = True
         onnx_available = False
         try:
-            from termux_tts.engine_onnx import ONNXNeuralEngine
+            from amv_tts.engine_onnx import ONNXNeuralEngine
             onnx_available = True
         except ImportError as _imp_err:
             import logging
@@ -226,7 +226,7 @@ class TTSControl(ComponentControl):
         """기존 TTSEngine doctor() 호출 — 12단계 Vulkan Doctor 포함."""
         lite = self.doctor_lite()
         try:
-            from termux_tts.engine import doctor
+            from amv_tts.engine import doctor
             doc_rep = doctor()
             lite["doctor"] = doc_rep
             lite["vulkan"] = doc_rep.get("doctor_report") or {"status": doc_rep.get("status")}
@@ -365,7 +365,7 @@ class TTSControl(ComponentControl):
         device = request.get("device", "auto")
 
         try:
-            from termux_tts.engine import TTSEngine
+            from amv_tts.engine import TTSEngine
             model_file = str(self._models_dir / model_id) if model_id else None
             engine = TTSEngine(
                 model_path=model_file,

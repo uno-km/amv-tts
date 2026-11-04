@@ -8,7 +8,7 @@ const path = require('path');
 const fs = require('fs');
 
 async function testNode() {
-    console.log('[*] Testing termux-tts Node.js SDK...');
+    console.log('[*] Testing amv-tts Node.js SDK...');
     const engine = tts.load({ language: 'ko' });
     assert.strictEqual(engine.language, 'ko');
 

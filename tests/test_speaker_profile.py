@@ -9,14 +9,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from termux_tts.speaker_profile import (
+from amv_tts.speaker_profile import (
     SpeakerProfile,
     SpeakerProfileEngine,
     SpeakerProfileError,
     ProfileNotFoundError,
     EMBEDDING_DIM,
 )
-from termux_tts.audio import AudioBuffer
+from amv_tts.audio import AudioBuffer
 
 
 def create_synthetic_wav(filepath: Path, duration_sec: float = 3.0, freq: float = 220.0, sr: int = 16000):

@@ -5,9 +5,9 @@ Unit Tests for Option B (Android Native System Voice Engine Bridge).
 """
 
 import pytest
-import termux_tts as tts
-from termux_tts.engine_native import NativeAndroidEngine
-from termux_tts.exceptions import TTSInferenceError
+import amv_tts as tts
+from amv_tts.engine_native import NativeAndroidEngine
+from amv_tts.exceptions import TTSInferenceError
 
 def test_native_engine_initialization():
     engine = NativeAndroidEngine(language="ko", pitch=1.0, rate=1.0, stream="MUSIC")

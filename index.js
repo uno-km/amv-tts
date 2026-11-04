@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0 OR Commercial-License
  */
 /**
- * termux-tts Node.js SDK Entrypoint
+ * amv-tts Node.js SDK Entrypoint
  */
 const tts = require('./binding_node');
 module.exports = tts;

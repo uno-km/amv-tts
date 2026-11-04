@@ -2,14 +2,14 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 # ==============================================================================
-# termux-tts: Zero-Drift One-Touch Unified Installer (Android Termux / Linux)
+# amv-tts: Zero-Drift One-Touch Unified Installer (Android Termux / Linux)
 # Open-Source under Apache License 2.0 (AMEVA Foundation)
 # ==============================================================================
 
 set -e
 
 echo "========================================================="
-echo "        🚀 Initializing termux-tts Installer             "
+echo "        🚀 Initializing amv-tts Installer             "
 echo "========================================================="
 
 # 1. System Package Manager Provisioning (pkg / apt)
@@ -43,13 +43,13 @@ fi
 
 # 4. Diagnostics & Verification
 echo "[4/4] Running Vulkan GPU Hardware Probe..."
-termux-tts doctor
+amv-tts doctor
 
 echo "========================================================="
-echo "  ✅ termux-tts successfully installed!"
+echo "  ✅ amv-tts successfully installed!"
 echo "========================================================="
 echo "  Dual-Engine Verification:"
-echo "    * Python CLI:   termux-tts synth -t 'Hello' -o test.wav"
-echo "    * Native Speak: termux-tts speak -t '안녕하세요' -l ko"
-echo "    * Node.js CLI:  npx termux-tts doctor"
+echo "    * Python CLI:   amv-tts synth -t 'Hello' -o test.wav"
+echo "    * Native Speak: amv-tts speak -t '안녕하세요' -l ko"
+echo "    * Node.js CLI:  npx amv-tts doctor"
 echo "========================================================="

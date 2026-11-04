@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-termux_tts.control.status — TTS 상태 파일 Writer + Heartbeat
+amv_tts.control.status — TTS 상태 파일 Writer + Heartbeat
 """
 from __future__ import annotations
 from typing import Any

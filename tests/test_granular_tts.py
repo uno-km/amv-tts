@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Production-Grade Invariant & Acoustic Safety Test Suite for termux-tts.
+Production-Grade Invariant & Acoustic Safety Test Suite for amv-tts.
 Validates G2P correctness, Number Normalization, Acoustic Signal Energy, Filter Stability, and Security Bounds.
 """
 
@@ -10,11 +10,11 @@ import time
 import pytest
 import numpy as np
 
-import termux_tts as tts
-from termux_tts.tokenizer import PhoneticTokenizer, decompose_hangul
-from termux_tts.audio import AudioBuffer
-from termux_tts.engine import TTSEngine, load
-from termux_tts.exceptions import (
+import amv_tts as tts
+from amv_tts.tokenizer import PhoneticTokenizer, decompose_hangul
+from amv_tts.audio import AudioBuffer
+from amv_tts.engine import TTSEngine, load
+from amv_tts.exceptions import (
     TTSError,
     TTSModelLoadError,
     TTSInferenceError,
@@ -33,7 +33,7 @@ def test_hangul_jamo_decomposition():
     assert jamos_no_jong == ["ㄱ", "ㅏ"]
 
 def test_korean_number_normalization():
-    from termux_tts.tokenizer import normalize_numbers_korean
+    from amv_tts.tokenizer import normalize_numbers_korean
     tok = PhoneticTokenizer(language="ko")
     # 1. Place-value Sino-Korean string conversions
     assert normalize_numbers_korean("100") == "백"

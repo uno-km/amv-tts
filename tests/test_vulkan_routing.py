@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Strict Dual Routing & Zero-Fallback Fail-Fast Verification for termux-tts.
+Strict Dual Routing & Zero-Fallback Fail-Fast Verification for amv-tts.
 Tests:
 1. Explicit Vulkan mode (--device vulkan) -> Strict Fail-Fast on unavailable systems.
 2. Auto mode (--device auto) -> Auto-detection and seamless transition to CPU.
@@ -9,9 +9,9 @@ Tests:
 """
 
 import pytest
-import termux_tts as tts
-from termux_tts.exceptions import VulkanInitializationError, TTSInferenceError, TTSModelLoadError
-from termux_tts.engine import load
+import amv_tts as tts
+from amv_tts.exceptions import VulkanInitializationError, TTSInferenceError, TTSModelLoadError
+from amv_tts.engine import load
 
 def test_explicit_cpu_mode():
     try:

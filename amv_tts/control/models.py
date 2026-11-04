@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-termux_tts.control.models
+amv_tts.control.models
 ModelRegistry 연동 — TTS 모델 + Voice 분리 관리.
 
 TTS 특이사항:
@@ -20,7 +20,7 @@ from typing import Any
 from ameva_component import ModelRegistry
 from ameva_component.manifest import ModelState
 
-COMPONENT_ID = "termux-tts"
+COMPONENT_ID = "amv-tts"
 
 # ------------------------------------------------------------------
 # 내장(Built-in) 엔진 정의 — 파일 불필요, 항상 사용 가능

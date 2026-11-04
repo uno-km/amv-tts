@@ -8,13 +8,13 @@ import wave
 import numpy as np
 from pathlib import Path
 
-# Add termux-tts repo path
-repo_path = Path.home() / "termux-tts-repo"
+# Add amv-tts repo path
+repo_path = Path.home() / "amv-tts-repo"
 if str(repo_path) not in sys.path:
     sys.path.insert(0, str(repo_path))
 
-from termux_tts.engine_sherpa import SherpaNeuralEngine
-from termux_tts.audio import AudioBuffer
+from amv_tts.engine_sherpa import SherpaNeuralEngine
+from amv_tts.audio import AudioBuffer
 
 print("=" * 65)
 print("  GALAXY S25 EXPRESSIVE NEURAL KOREAN SHORTS SYNTHESIZER")

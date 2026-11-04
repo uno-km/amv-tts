@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Command-Line Interface for termux-tts:
-- termux-tts synth : Option A Deep Learning Neural Synthesis to File
-- termux-tts speak : Option B Android System Native Immediate Voice Output
-- termux-tts doctor: 12-Stage Vulkan GPU Hardware Diagnostics
+Command-Line Interface for amv-tts:
+- amv-tts synth : Option A Deep Learning Neural Synthesis to File
+- amv-tts speak : Option B Android System Native Immediate Voice Output
+- amv-tts doctor: 12-Stage Vulkan GPU Hardware Diagnostics
 """
 
 import os
@@ -13,7 +13,7 @@ import argparse
 from pathlib import Path
 import numpy as np
 from .engine import load, doctor
-from termux_tts.exceptions import RuntimeRequiredError
+from amv_tts.exceptions import RuntimeRequiredError
 
 def main():
     """CLI entry point.
@@ -21,7 +21,7 @@ def main():
     A GPU request without a usable ameva-runtime ends here with the shared explanation on stderr
     and exit status 69, whichever sub-command raised it.
     """
-    from termux_tts.exceptions import RuntimeRequiredError
+    from amv_tts.exceptions import RuntimeRequiredError
     try:
         return _main_impl()
     except RuntimeRequiredError as err:
@@ -38,7 +38,7 @@ def _main_impl():
         sys.argv.insert(1, "synth")
 
     parser = argparse.ArgumentParser(
-        prog="termux-tts",
+        prog="amv-tts",
         description="Termux Neural & Native Text-to-Speech Engine"
     )
     subparsers = parser.add_subparsers(dest="command", help="Sub-commands")
@@ -98,7 +98,7 @@ def _main_impl():
     install_parser.add_argument("--no-play", action="store_true", help="Skip playback verification during self-test")
 
     # 5. Profile (Personalized Speaker Profile Management)
-    profile_parser = subparsers.add_parser("profile", help="Manage 1-shot voice profiles (~/.termux-tts/profiles/)")
+    profile_parser = subparsers.add_parser("profile", help="Manage 1-shot voice profiles (~/.amv-tts/profiles/)")
     prof_subs = profile_parser.add_subparsers(dest="profile_action", help="Profile actions")
 
     prof_create = prof_subs.add_parser("create", help="Create a 192-dim speaker profile from a 3~7s reference audio")
@@ -145,7 +145,7 @@ def _main_impl():
         out_path = os.path.expanduser(args.output) if args.output else None
         effective_lang = args.lang
         if effective_lang == "auto":
-            from termux_tts.script_classifier import MultilingualTokenizer
+            from amv_tts.script_classifier import MultilingualTokenizer
             detected = list(MultilingualTokenizer.detect_languages(target_text))
             if len(detected) == 1:
                 effective_lang = detected[0]
@@ -302,7 +302,7 @@ def _main_impl():
 
     elif args.command in ("component", "model", "instance") and _protocol_available:
         from ameva_component.cli_support import dispatch_protocol
-        from termux_tts.control import TTSControl
+        from amv_tts.control import TTSControl
         dispatch_protocol(args, TTSControl())
     elif args.command in ("component", "model", "instance"):
         print("[ERROR] ameva-component-sdk not installed.", file=sys.stderr)

@@ -1,3 +1,15 @@
+# v2.0.0 (2026-11-04) — Python import name follows the amv-tts package name
+
+### Changed
+- The Python package is now `amv_tts` (previously `termux_tts`). Code, CLI entry points, scripts, docs and cross-package references use the amv-* names.
+- `import termux_tts` keeps working through a deprecated alias that returns the same module objects and emits a `DeprecationWarning`. The alias will be removed in a future major release.
+
+### Unchanged
+- On-disk cache and data directories (for example `~/.cache/termux-*`) keep their names, so models already downloaded on devices stay in use.
+- Termux platform commands (`termux-tts-speak`, `termux-wake-lock`, `termux-api`, ...) keep their names.
+
+---
+
 # v1.7.0 (2026-10-13) — Tier 5 SOTA Neural Pipelines & Zero-Shot Voice Cloning
 
 Integrated Tier 5 SOTA neural speech synthesis pipelines (CosyVoice 2, F5-TTS, ChatTTS INT8 ONNX) with zero-shot voice cloning, purged legacy sinusoidal stubs for strict fail-fast execution, and added acoustic adaptor CLI.

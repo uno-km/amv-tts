@@ -6,17 +6,17 @@ from unittest.mock import patch, MagicMock
 from pathlib import Path
 import pytest
 
-from termux_tts.engine import TTSEngine, load
-from termux_tts.engine_sherpa import SherpaNeuralEngine
-from termux_tts.cli import main
+from amv_tts.engine import TTSEngine, load
+from amv_tts.engine_sherpa import SherpaNeuralEngine
+from amv_tts.cli import main
 
 
 def test_tts_engine_load_rpc_parameters():
-    with patch("termux_tts.engine.SherpaNeuralEngine") as MockSherpa:
+    with patch("amv_tts.engine.SherpaNeuralEngine") as MockSherpa:
         mock_sherpa_inst = MagicMock()
         MockSherpa.return_value = mock_sherpa_inst
 
-        with patch("termux_tts.engine.bind_tts_hardware"):
+        with patch("amv_tts.engine.bind_tts_hardware"):
             engine = load(
                 engine="neural",
                 rpc="192.168.0.220:50052,192.168.0.253:50052",
@@ -32,7 +32,7 @@ def test_tts_engine_load_rpc_parameters():
 
 def test_tts_cli_rpc_arg_parsing(monkeypatch):
     test_args = [
-        "termux-tts",
+        "amv-tts",
         "synth",
         "-t",
         "Hello RPC synthesis",
@@ -43,7 +43,7 @@ def test_tts_cli_rpc_arg_parsing(monkeypatch):
     ]
     monkeypatch.setattr(sys, "argv", test_args)
 
-    with patch("termux_tts.cli.load") as mock_load:
+    with patch("amv_tts.cli.load") as mock_load:
         mock_engine = MagicMock()
         mock_res = MagicMock(
             backend="SHERPA_RPC",
@@ -72,7 +72,7 @@ def test_sherpa_engine_rpc_cmd_injection(tmp_path):
              "tokens": str(tmp_path / "tokens.txt"),
              "model_name": "mock-vits",
          }), \
-         patch("termux_tts.engine_sherpa.verify_rpc_cluster_nodes"):
+         patch("amv_tts.engine_sherpa.verify_rpc_cluster_nodes"):
 
         engine = SherpaNeuralEngine(
             model_path=str(tmp_path),
@@ -81,7 +81,7 @@ def test_sherpa_engine_rpc_cmd_injection(tmp_path):
         )
 
         with patch("subprocess.run") as mock_run, \
-             patch("termux_tts.engine_sherpa.AudioBuffer") as mock_ab:
+             patch("amv_tts.engine_sherpa.AudioBuffer") as mock_ab:
             def fake_run(cmd, *args, **kwargs):
                 for arg in cmd:
                     if arg.startswith("--output-filename="):

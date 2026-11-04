@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-SOTA Neural Speech & Zero-shot Voice Cloning Multi-Backend Gateway for termux-tts:
+SOTA Neural Speech & Zero-shot Voice Cloning Multi-Backend Gateway for amv-tts:
 - CosyVoice 2 (Alibaba): 0.5B Audio LLM + DiT Flow Matching (Natural Breaths, Salivation, 3s Zero-shot, Multilingual)
 - F5-TTS (SW-D): Non-autoregressive Flow Matching (High-Speed Inference, Expressive Prosody, Pacing)
 - ChatTTS (2WebUI): Conversational Auto-regressive (In-context Laughs, Sighs, Oral Pauses, Conversational Tone)
@@ -30,7 +30,7 @@ from .exceptions import (
     TTSConfigurationError,
 )
 
-logger = logging.getLogger("termux_tts.engine_sota")
+logger = logging.getLogger("amv_tts.engine_sota")
 
 
 class SOTABackend(str, Enum):

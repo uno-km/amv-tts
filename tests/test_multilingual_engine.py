@@ -7,15 +7,15 @@ import pytest
 import numpy as np
 from unittest.mock import MagicMock, patch
 
-from termux_tts.audio import AudioBuffer
-from termux_tts.script_classifier import MultilingualTokenizer, LanguageChunk
-from termux_tts.engine_multilingual import (
+from amv_tts.audio import AudioBuffer
+from amv_tts.script_classifier import MultilingualTokenizer, LanguageChunk
+from amv_tts.engine_multilingual import (
     MultilingualNeuralEngine,
     MultilingualResult,
     trim_silence_samples,
 )
-from termux_tts.engine import TTSEngine
-from termux_tts.exceptions import TTSModelLoadError, TTSInferenceError
+from amv_tts.engine import TTSEngine
+from amv_tts.exceptions import TTSModelLoadError, TTSInferenceError
 
 
 class MockSubEngine:
@@ -117,7 +117,7 @@ def test_tts_engine_gateway_auto_routing():
 
 
 def test_resident_manager_lifecycle():
-    from termux_tts.engine_sherpa_capi import SherpaResidentManager
+    from amv_tts.engine_sherpa_capi import SherpaResidentManager
     mgr = SherpaResidentManager.get_instance()
     assert mgr is not None
     # Verify singleton

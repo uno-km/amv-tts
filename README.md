@@ -25,7 +25,7 @@
 
 ## Architecture & Overview
 
-Termux-TTS is an enterprise-grade, on-device text-to-speech framework optimized for mobile edge hardware and Android Termux environments. Built to eliminate heavy dependency stacks and fragile driver behaviors, it features a resilient 4-Tier architecture:
+AMV-TTS is an enterprise-grade, on-device text-to-speech framework optimized for mobile edge hardware and Android Termux environments. Built to eliminate heavy dependency stacks and fragile driver behaviors, it features a resilient 4-Tier architecture:
 
 - **Multilingual Neural Orchestrator**: Dynamic cross-language code-switching mesh covering 9 official languages (Korean, English, Japanese, Chinese, Hindi, Russian, Spanish, French, German) with Unicode script tokenization and 50ms context-aware silence padding.
 - **Resident C-API In-Memory Engine**: Direct C-API memory residency with `SherpaResidentManager` achieving sub-0.18x real-time factor with ARM NEON SIMD acceleration and zero subprocess lag.
@@ -106,7 +106,7 @@ amv-tts doctor
 
 ### Python SDK
 ```python
-import termux_tts as tts
+import amv_tts as tts
 
 # 1. Zero-Config Multilingual Neural Synthesis (Korean + English Code-Switching)
 with tts.load() as engine:

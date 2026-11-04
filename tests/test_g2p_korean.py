@@ -6,8 +6,8 @@ Validates adherence to National Institute of Korean Language Standard Pronunciat
 """
 
 import pytest
-from termux_tts.g2p_korean import korean_text_to_phonemes, KoreanG2PEngine
-from termux_tts.tokenizer import PhoneticTokenizer
+from amv_tts.g2p_korean import korean_text_to_phonemes, KoreanG2PEngine
+from amv_tts.tokenizer import PhoneticTokenizer
 
 def test_palatalization_rule():
     """Verify 구개음화 (제17항): ㄷ, ㅌ + ㅣ -> ㅈ, ㅊ"""

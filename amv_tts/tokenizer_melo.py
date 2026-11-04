@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-MeloTTS Tokenizer and Phonetic Normalizer for termux-tts.
+MeloTTS Tokenizer and Phonetic Normalizer for amv-tts.
 Maps input text to MeloTTS model input tensors:
 - x: [1, L] (token IDs)
 - x_lengths: [1] (sequence length)

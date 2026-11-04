@@ -4,7 +4,7 @@
 Tests for Extensible Unicode Script Classifier and Multilingual Tokenizer.
 """
 import pytest
-from termux_tts.script_classifier import (
+from amv_tts.script_classifier import (
     ScriptRegistry,
     MultilingualTokenizer,
     LanguageChunk,
@@ -70,7 +70,7 @@ def test_custom_language_registration():
 
 
 def test_normalize_language_code():
-    from termux_tts.script_classifier import normalize_language_code
+    from amv_tts.script_classifier import normalize_language_code
     assert normalize_language_code("ko") == "ko"
     assert normalize_language_code("kor") == "ko"
     assert normalize_language_code("korean") == "ko"

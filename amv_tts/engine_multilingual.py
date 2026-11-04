@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Enterprise Extensible Multilingual Neural Speech Synthesis Orchestrator for termux-tts.
+Enterprise Extensible Multilingual Neural Speech Synthesis Orchestrator for amv-tts.
 Orchestrates multi-script tokenization, memory-resident neural acoustic inference via Sherpa C-API
 (sub-second latency without subprocess spawning), silence trimming, and lossless PCM stream stitching.
 Zero-Silent-Fallback compliant: Fails fast if a detected language has no registered neural model.
@@ -25,7 +25,7 @@ from .audio import AudioBuffer
 from .exceptions import TTSModelLoadError, TTSInferenceError
 from .script_classifier import MultilingualTokenizer, LanguageChunk, ScriptRegistry
 
-logger = logging.getLogger("termux_tts.engine_multilingual")
+logger = logging.getLogger("amv_tts.engine_multilingual")
 
 
 @dataclass
@@ -269,7 +269,7 @@ class MultilingualNeuralEngine:
                 raise TTSModelLoadError(
                     f"[FAIL-FAST] Neural speech model for language '{lang}' ({lang_name}) is not installed.\n\n"
                     f"  To install this model automatically, run:\n"
-                    f"      termux-tts install --models {lang}\n\n"
+                    f"      amv-tts install --models {lang}\n\n"
                     f"  Or manually download via git clone:\n"
                     f"      git clone https://huggingface.co/{repo} {canonical_dest}\n\n"
                     f"  After installation, re-run your synthesis command!"

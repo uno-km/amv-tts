@@ -1,12 +1,12 @@
-# termux-tts 아키텍처 및 소스코드 전수 기술 분석서
+# amv-tts 아키텍처 및 소스코드 전수 기술 분석서
 
-본 문서는 **Android Termux 환경에 최적화된 초경량·고성능 듀얼 엔진 텍스트 음성 변환(TTS) 프레임워크인 `termux-tts`**의 시스템 구조, 설치 파이프라인, 모듈별 소스코드 구현부, 실행 메커니즘 및 검증 체계를 전수 분석하여 기록한 엔지니어링 표준 명세서입니다.
+본 문서는 **Android Termux 환경에 최적화된 초경량·고성능 듀얼 엔진 텍스트 음성 변환(TTS) 프레임워크인 `amv-tts`**의 시스템 구조, 설치 파이프라인, 모듈별 소스코드 구현부, 실행 메커니즘 및 검증 체계를 전수 분석하여 기록한 엔지니어링 표준 명세서입니다.
 
 ---
 
 ## 1. 시스템 아키텍처 개요 (Architecture Overview)
 
-`termux-tts`는 온디바이스 모바일 엣지 환경의 하드웨어 리소스 제약 조건을 극복하기 위해 **Dual-Engine Architecture(듀얼 엔진 아키텍처)**로 설계되었습니다.
+`amv-tts`는 온디바이스 모바일 엣지 환경의 하드웨어 리소스 제약 조건을 극복하기 위해 **Dual-Engine Architecture(듀얼 엔진 아키텍처)**로 설계되었습니다.
 
 ```mermaid
 flowchart TD
@@ -75,12 +75,12 @@ if command -v npm >/dev/null 2>&1; then
 fi
 
 # [4/4] 12단계 하드웨어 진단 실행
-termux-tts doctor || true
+amv-tts doctor || true
 ```
 
 ### 2.2 패키지 빌드 메타데이터 (`setup.py` & `package.json`)
 - **Python Packaging (`setup.py`)**:
-  - `console_scripts` 엔트리포인트를 통해 시스템 전역에 `termux-tts` CLI 명령어를 등록합니다.
+  - `console_scripts` 엔트리포인트를 통해 시스템 전역에 `amv-tts` CLI 명령어를 등록합니다.
   - `numpy>=1.20.0` 및 `ameva-runtime>=2.0.0`을 표준 종속성으로 선언합니다.
 - **Node.js Packaging (`package.json`)**:
   - `bin/cli.js`를 전역 실행 바이너리로 연결하고, CommonJS 기반 `index.js` 모듈을 제공합니다.
@@ -89,12 +89,12 @@ termux-tts doctor || true
 
 ## 3. 모듈별 소스코드 전수 심층 분석
 
-### 3.1 예외 처리 계층 (`termux_tts/exceptions.py`)
-`termux-tts`는 AOSF-ENG-STD-2026-V1 엄격 무결성 규격에 따라 암묵적 실패(Silent fallback)를 차단하는 **Strict Fail-Fast** 예외 체계를 구현합니다.
+### 3.1 예외 처리 계층 (`amv_tts/exceptions.py`)
+`amv-tts`는 AOSF-ENG-STD-2026-V1 엄격 무결성 규격에 따라 암묵적 실패(Silent fallback)를 차단하는 **Strict Fail-Fast** 예외 체계를 구현합니다.
 
 ```python
 class TTSError(Exception):
-    """모든 termux-tts 도메인 에러의 기본 클래스"""
+    """모든 amv-tts 도메인 에러의 기본 클래스"""
     pass
 
 class TTSModelLoadError(TTSError):
@@ -120,7 +120,7 @@ class TTSLanguageNotSupportedError(TTSError):
 
 ---
 
-### 3.2 음소 토크나이저 및 G2P 엔진 (`termux_tts/tokenizer.py`)
+### 3.2 음소 토크나이저 및 G2P 엔진 (`amv_tts/tokenizer.py`)
 한국어 유니코드 한글 음절을 초성/중성/종성 자모 단위로 정밀 분해하고, 특수 감정 태그를 음향 제어 토큰 ID로 매핑합니다.
 
 ```python
@@ -191,7 +191,7 @@ def decompose_hangul(char: str) -> List[str]:
 
 ---
 
-### 3.3 오디오 버퍼 및 RIFF WAV 인코더 (`termux_tts/audio.py`)
+### 3.3 오디오 버퍼 및 RIFF WAV 인코더 (`amv_tts/audio.py`)
 외부 바이너리(ffmpeg, sox) 의존성 없이 표준 파이썬 `wave` 및 `struct` 모듈만으로 16-bit Linear PCM WAV 스트림을 인코딩합니다.
 
 ```python
@@ -263,7 +263,7 @@ class AudioBuffer:
 
 ---
 
-### 3.4 파라메트릭 포먼트 & 신경망 음향 엔진 (`termux_tts/engine_onnx.py`)
+### 3.4 파라메트릭 포먼트 & 신경망 음향 엔진 (`amv_tts/engine_onnx.py`)
 
 기존 단순 사인파 합성의 금속성 기계음을 배제하고, 인간의 성대 진동 물리 모델인 **로젠버그 성문 펄스 모델(Rosenberg Glottal Pulse)**과 **2차 IIR 바이쿼드 공진기 필터(2nd-order Biquad Bandpass Resonator)**를 적용했습니다.
 
@@ -327,7 +327,7 @@ for i in range(seg_len):
 
 ---
 
-### 3.5 안드로이드 네이티브 시스템 음성 브릿지 (`termux_tts/engine_native.py`)
+### 3.5 안드로이드 네이티브 시스템 음성 브릿지 (`amv_tts/engine_native.py`)
 `termux-api`의 `termux-tts-speak` 바이너리를 통하여 삼성 갤럭시 기본 탑재 음성 또는 Google Speech Services로 즉각적인 스피커 발화를 수행합니다.
 
 ```python
@@ -377,7 +377,7 @@ class NativeAndroidEngine:
 
 ---
 
-### 3.6 하드웨어 진단 프로브 (`termux_tts/vulkan_probe.py`)
+### 3.6 하드웨어 진단 프로브 (`amv_tts/vulkan_probe.py`)
 공식 `ameva-runtime` 패키지를 바인딩하여 12단계 하드웨어 정밀 진단을 구동합니다.
 
 - **V0**: `libvulkan.so` 동적 로더 개방 여부
@@ -387,7 +387,7 @@ class NativeAndroidEngine:
 
 ---
 
-### 3.7 통합 Gateway 엔트리포인트 (`termux_tts/engine.py`)
+### 3.7 통합 Gateway 엔트리포인트 (`amv_tts/engine.py`)
 Python RAII 컨텍스트 매니저(`__enter__`, `__exit__`)를 구현하여 메모리 누수를 원천 차단하고 `speak()`와 `synthesize()`를 단일 인터페이스로 캡슐화합니다.
 
 ```python
@@ -444,7 +444,7 @@ class TTSEngine {
 
         return new Promise((resolve, reject) => {
             const pyScript = `
-import termux_tts as tts
+import amv_tts as tts
 engine = tts.load(language="${this.language}", sample_rate=${this.sampleRate})
 res = engine.synthesize("""${text.replace(/"/g, '\\"')}""", output="${output.replace(/\\/g, '/')}", speed=${speed})
 print(f"SUCCESS|{res.duration_sec}|{res.elapsed_ms}|{res.rtf}|{res.sample_rate}")
@@ -486,19 +486,19 @@ print(f"SUCCESS|{res.duration_sec}|{res.elapsed_ms}|{res.rtf}|{res.sample_rate}"
 
 ```bash
 # 1. Option A: 고품질 음성 합성 파일 생성 (.wav)
-termux-tts synth -t "안녕하세요. 텀묵스 음성 합성입니다." -o greeting.wav -p expressive
+amv-tts synth -t "안녕하세요. 텀묵스 음성 합성입니다." -o greeting.wav -p expressive
 
 # 2. Option B: 안드로이드 물리 스피커 즉각 발화
-termux-tts speak -t "시스템 점검이 완료되었습니다." -l ko -s MUSIC
+amv-tts speak -t "시스템 점검이 완료되었습니다." -l ko -s MUSIC
 
 # 3. 12단계 Vulkan GPU 하드웨어 상태 진단
-termux-tts doctor
+amv-tts doctor
 ```
 
 ### 4.2 Python SDK 사용법
 
 ```python
-import termux_tts as tts
+import amv_tts as tts
 
 # 1. 파일 합성 (Option A: Neural Vocoder)
 with tts.load(language="ko", preset="expressive") as engine:
@@ -517,7 +517,7 @@ with tts.load(language="ko") as engine:
 ### 4.3 Node.js SDK 사용법
 
 ```javascript
-const tts = require('termux-tts');
+const tts = require('amv-tts');
 
 async function run() {
     const engine = tts.load({ language: 'ko' });
@@ -547,6 +547,6 @@ run();
 
 ## 6. 요약 결론
 
-`termux-tts`는 복잡한 외부 의존성을 배제하고 **자모 음소 분해기, 로젠버그 성문 펄스 제너레이터, 2차 IIR 바이쿼드 포먼트 필터, RIFF WAV 인코더**를 순수 파이썬/C 표준 규격으로 정밀 설계한 고신뢰성 텍스트 음성 변환 프레임워크입니다. 
+`amv-tts`는 복잡한 외부 의존성을 배제하고 **자모 음소 분해기, 로젠버그 성문 펄스 제너레이터, 2차 IIR 바이쿼드 포먼트 필터, RIFF WAV 인코더**를 순수 파이썬/C 표준 규격으로 정밀 설계한 고신뢰성 텍스트 음성 변환 프레임워크입니다. 
 
 이를 통해 개발자는 안드로이드 Termux 상에서 즉각적인 **스피커 발화(`speak()`)**와 **오프라인 신경망 오디오 파일 생성(`synthesize()`)**을 자유롭게 제어할 수 있습니다.

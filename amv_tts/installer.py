@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Automated One-Click Native Installer & Model Provisioner for termux-tts.
+Automated One-Click Native Installer & Model Provisioner for amv-tts.
 Downloads pre-compiled ARM64 native Sherpa-ONNX CPU engine binaries and studio neural speech models.
 Adheres strictly to AOSF-ENG-STD-2026 and Fail-Fast engineering standards.
 """
@@ -26,7 +26,7 @@ def _resolve_package_version() -> Optional[str]:
         pass
     try:
         import importlib.metadata
-        return importlib.metadata.version("termux-tts")
+        return importlib.metadata.version("amv-tts")
     except Exception:
         return None
 
@@ -42,15 +42,15 @@ def get_candidate_binary_urls() -> List[str]:
         urls.append(f"{custom_base.rstrip('/')}/sherpa-onnx-android-arm64.tar.gz")
     if custom_tag:
         tag = custom_tag if custom_tag.startswith("v") else f"v{custom_tag}"
-        urls.append(f"https://github.com/uno-km/termux-tts/releases/download/{tag}/sherpa-onnx-android-arm64.tar.gz")
+        urls.append(f"https://github.com/uno-km/amv-tts/releases/download/{tag}/sherpa-onnx-android-arm64.tar.gz")
 
     # Tier 2: GitHub Releases latest canonical endpoint (Zero-Hardcoding SSOT)
-    urls.append("https://github.com/uno-km/termux-tts/releases/latest/download/sherpa-onnx-android-arm64.tar.gz")
+    urls.append("https://github.com/uno-km/amv-tts/releases/latest/download/sherpa-onnx-android-arm64.tar.gz")
 
     # Tier 3: Current installed package dynamic version matching
     ver = _resolve_package_version()
     if ver:
-        urls.append(f"https://github.com/uno-km/termux-tts/releases/download/v{ver}/sherpa-onnx-android-arm64.tar.gz")
+        urls.append(f"https://github.com/uno-km/amv-tts/releases/download/v{ver}/sherpa-onnx-android-arm64.tar.gz")
 
     return urls
 
@@ -148,7 +148,7 @@ def get_install_paths():
     bin_dir = (prefix / "bin").resolve()
     lib_dir = (prefix / "lib").resolve()
     xdg_cache = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")).resolve()
-    cache_dir = (xdg_cache / "termux-tts" / "models").resolve()
+    cache_dir = (xdg_cache / "amv-tts" / "models").resolve()
     bin_dir.mkdir(parents=True, exist_ok=True)
     lib_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -159,7 +159,7 @@ def download_with_progress(url: str, dest_path: Path, label: str):
     ver = _resolve_package_version() or "latest"
 
     print(f"  [DOWNLOADING] {label}...")
-    req = urllib.request.Request(url, headers={"User-Agent": f"termux-tts-installer/{ver} (Android; ARM64)"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"amv-tts-installer/{ver} (Android; ARM64)"})
     with urllib.request.urlopen(req) as resp, open(dest_path, "wb") as out_f:
         total = int(resp.headers.get("Content-Length", 0))
         downloaded = 0
@@ -205,7 +205,7 @@ def install_engine_binary(force: bool = False, dedicate: bool = False) -> Path:
         return binary_path
 
     xdg_cache = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")).resolve()
-    staging_dir = xdg_cache / "termux-tts" / ".staging-cpu"
+    staging_dir = xdg_cache / "amv-tts" / ".staging-cpu"
     staging_dir.mkdir(parents=True, exist_ok=True)
     tar_path = staging_dir / "sherpa-cpu.tar.gz"
     candidate_urls = get_candidate_binary_urls()
@@ -302,7 +302,7 @@ def provision_neural_model_archive(language: str, force: bool = False) -> Path:
                     pass
                 return target_dir
 
-    print(f"\n[termux-tts runtime] Auto-provisioning {cfg['description']}...")
+    print(f"\n[amv-tts runtime] Auto-provisioning {cfg['description']}...")
     archive_path = cache_dir / f"{cfg['name']}.tar.bz2"
 
     candidate_urls = []
@@ -314,15 +314,15 @@ def provision_neural_model_archive(language: str, force: bool = False) -> Path:
         candidate_urls.append(f"{custom_base.rstrip('/')}/{cfg['name']}.tar.bz2")
     if custom_tag:
         tag = custom_tag if custom_tag.startswith("v") else f"v{custom_tag}"
-        candidate_urls.append(f"https://github.com/uno-km/termux-tts/releases/download/{tag}/{cfg['name']}.tar.bz2")
+        candidate_urls.append(f"https://github.com/uno-km/amv-tts/releases/download/{tag}/{cfg['name']}.tar.bz2")
 
     # Tier 2: GitHub Releases latest canonical endpoint
-    candidate_urls.append(f"https://github.com/uno-km/termux-tts/releases/latest/download/{cfg['name']}.tar.bz2")
+    candidate_urls.append(f"https://github.com/uno-km/amv-tts/releases/latest/download/{cfg['name']}.tar.bz2")
 
     # Tier 3: Current installed package dynamic version matching
     ver = _resolve_package_version()
     if ver:
-        candidate_urls.append(f"https://github.com/uno-km/termux-tts/releases/download/v{ver}/{cfg['name']}.tar.bz2")
+        candidate_urls.append(f"https://github.com/uno-km/amv-tts/releases/download/v{ver}/{cfg['name']}.tar.bz2")
 
     # Tier 4: Upstream source
     candidate_urls.append(cfg["url"])
@@ -370,7 +370,7 @@ def provision_neural_model_archive(language: str, force: bool = False) -> Path:
 
 def run_installation(models: str = "default", force: bool = False, play: bool = True, dedicate: bool = False):
     """
-    Pure CPU Native Automated Provisioner for termux-tts.
+    Pure CPU Native Automated Provisioner for amv-tts.
     Installs pre-compiled ARM64 Sherpa-ONNX CPU engine and standard models (Korean + English + Kokoro-82M).
     """
     print("=" * 70)
@@ -426,13 +426,13 @@ def run_installation(models: str = "default", force: bool = False, play: bool = 
         print(f"  [FAIL-FAST] Self-test returned error: {proc_stderr}")
 
     print("=" * 70)
-    print("   INSTALLATION COMPLETE! YOU CAN NOW USE 'termux-tts' DIRECTLY.")
+    print("   INSTALLATION COMPLETE! YOU CAN NOW USE 'amv-tts' DIRECTLY.")
     print("=" * 70)
 
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="termux-tts native CPU automated provisioner")
+    parser = argparse.ArgumentParser(description="amv-tts native CPU automated provisioner")
     parser.add_argument("--force", "-f", action="store_true", help="Force clean re-installation")
     parser.add_argument("--dedicate", action="store_true", help="Smart inspection mode: preserve AMEVA runtime symlink")
     parser.add_argument("--models", type=str, default="default", help="Neural model languages to provision (default, all, or ko,en)")

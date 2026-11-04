@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-AMEVA Unified Speaker Profile & Zero-Shot Voice Feature Extractor for termux-tts.
+AMEVA Unified Speaker Profile & Zero-Shot Voice Feature Extractor for amv-tts.
 
 Architectural Contract:
 - 1-Shot Voice Enrollment: Extracts a 192-dimensional L2-normalized speaker embedding vector
   from a 3~7 second reference WAV audio in < 50ms (forward pass, no backpropagation).
-- Storage: Standardized binary (.vec) and metadata JSON (.meta.json) in ~/.termux-tts/profiles/
+- Storage: Standardized binary (.vec) and metadata JSON (.meta.json) in ~/.amv-tts/profiles/
 - Dual-Path Backend:
   1. Neural Path: Alibaba 3D-Speaker CAMPPlus INT8 ONNX (15MB) when available.
   2. Native DSP Path: Zero-dependency Deterministic Acoustic Formant & Pitch Profiler (Pure NumPy),
@@ -29,11 +29,11 @@ import numpy as np
 from .audio import AudioBuffer
 from .exceptions import TTSInferenceError, TTSConfigurationError
 
-logger = logging.getLogger("termux_tts.speaker_profile")
+logger = logging.getLogger("amv_tts.speaker_profile")
 
 EMBEDDING_DIM = 192
 DEFAULT_SAMPLE_RATE = 16000
-PROFILE_DIR_DEFAULT = Path.home() / ".termux-tts" / "profiles"
+PROFILE_DIR_DEFAULT = Path.home() / ".amv-tts" / "profiles"
 
 
 class SpeakerProfileError(TTSInferenceError):
@@ -120,7 +120,7 @@ class SpeakerProfile:
 
     @classmethod
     def load(cls, path_or_name: Union[str, Path], directory: Optional[Union[str, Path]] = None) -> SpeakerProfile:
-        """Load profile from path or profile name in ~/.termux-tts/profiles/."""
+        """Load profile from path or profile name in ~/.amv-tts/profiles/."""
         cand_path = Path(path_or_name)
         if not cand_path.is_file():
             base_dir = Path(directory) if directory else PROFILE_DIR_DEFAULT
@@ -401,7 +401,7 @@ class SpeakerProfileEngine:
         )
 
     def list_profiles(self) -> List[SpeakerProfile]:
-        """List all registered speaker profiles in ~/.termux-tts/profiles/."""
+        """List all registered speaker profiles in ~/.amv-tts/profiles/."""
         profiles = []
         for vec_file in self.profiles_dir.glob("*.vec"):
             try:

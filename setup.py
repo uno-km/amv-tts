@@ -4,15 +4,15 @@ import os
 from setuptools import setup, find_packages
 
 setup(
-    name="termux-tts",
+    name="amv-tts",
     version="1.5.4",
     description="Ultra-Fast On-Device 4-Tier Text-to-Speech Framework (DSP Synth, Android Native, C++ Sherpa-ONNX Neural & Expressive)",
     long_description=open("README.pypi.md", encoding="utf-8").read() if os.path.exists("README.pypi.md") else open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
     author="AMEVA Foundation",
     license="Apache-2.0",
-    url="https://github.com/uno-km/termux-tts",
-    packages=find_packages(include=["termux_tts", "termux_tts.*"]),
+    url="https://github.com/uno-km/amv-tts",
+    packages=find_packages(include=["amv_tts", "amv_tts.*"]),
     python_requires=">=3.8",
     install_requires=[
         "numpy>=1.20.0",
@@ -24,7 +24,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "termux-tts=termux_tts.cli:main",
+            "amv-tts=amv_tts.cli:main",
         ],
     },
     classifiers=[

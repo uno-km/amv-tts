@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Sherpa-ONNX C++ Native Subprocess Inference Engine for termux-tts (Tier 3-Neural & Tier 4-Expressive).
+Sherpa-ONNX C++ Native Subprocess Inference Engine for amv-tts (Tier 3-Neural & Tier 4-Expressive).
 Directly executes high-performance C++ sherpa-onnx binaries for VITS, Kokoro, and Matcha models
 with zero Python onnxruntime dependency, strict crash isolation, and full fail-fast compliance.
 """
@@ -22,7 +22,7 @@ from .exceptions import TTSModelLoadError, TTSInferenceError
 from .hardware import get_clean_execution_env
 from .cluster import parse_cluster_rpc_spec, verify_rpc_cluster_nodes
 
-logger = logging.getLogger("termux_tts.engine_sherpa")
+logger = logging.getLogger("amv_tts.engine_sherpa")
 
 
 @dataclass
@@ -155,7 +155,7 @@ class SherpaNeuralEngine:
                         }
             raise TTSModelLoadError(
                 f"[FAIL-FAST] Kokoro model assets (model.onnx, voices.bin, tokens.txt) not found.\n"
-                f"  Run 'termux-tts install --models kokoro' to download and provision Kokoro-82M."
+                f"  Run 'amv-tts install --models kokoro' to download and provision Kokoro-82M."
             )
 
         # 2. Supertonic Model Search
@@ -189,7 +189,7 @@ class SherpaNeuralEngine:
                         }
             raise TTSModelLoadError(
                 f"[FAIL-FAST] Supertonic model assets (duration_predictor, text_encoder, vocoder, tts.json) not found.\n"
-                f"  Run 'termux-tts install --models supertonic' to download and provision Supertonic."
+                f"  Run 'amv-tts install --models supertonic' to download and provision Supertonic."
             )
 
         # 3. MeloTTS Model Search
@@ -213,7 +213,7 @@ class SherpaNeuralEngine:
                         }
             raise TTSModelLoadError(
                 f"[FAIL-FAST] MeloTTS model assets (model.onnx, tokens.txt, lexicon.txt) not found.\n"
-                f"  Run 'termux-tts install --models melo' to download and provision MeloTTS."
+                f"  Run 'amv-tts install --models melo' to download and provision MeloTTS."
             )
 
         # 4. Standard VITS ONNX model search

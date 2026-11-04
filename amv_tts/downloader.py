@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-AMEVA Unified Model Downloader for termux-tts.
+AMEVA Unified Model Downloader for amv-tts.
 """
 from pathlib import Path
 from typing import Optional, List, Dict, Any

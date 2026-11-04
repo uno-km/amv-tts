@@ -11,9 +11,9 @@ import pytest
 import numpy as np
 from pathlib import Path
 
-from termux_tts.engine_sota import SOTANeuralEngine, SOTABackend, SOTAResult
-from termux_tts.engine import TTSEngine, load
-from termux_tts.exceptions import TTSConfigurationError, TTSInferenceError
+from amv_tts.engine_sota import SOTANeuralEngine, SOTABackend, SOTAResult
+from amv_tts.engine import TTSEngine, load
+from amv_tts.exceptions import TTSConfigurationError, TTSInferenceError
 
 
 class TestSOTAEngines:

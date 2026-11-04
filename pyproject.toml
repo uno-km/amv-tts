@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amv-tts"
-version = "1.7.0"
+version = "2.0.0"
 description = "On-device 4-Tier Text-to-Speech framework utilizing device resources (C++ Sherpa-ONNX Neural, Android Native & Expressive)"
 readme = "README.pypi.md"
 requires-python = ">=3.10"
@@ -75,12 +75,12 @@ neural = ["onnxruntime>=1.15.0"]
 dev = ["pytest>=7.0", "paramiko>=3.0"]
 
 [project.scripts]
-amv-tts = "termux_tts.cli:main"
+amv-tts = "amv_tts.cli:main"
 
 [project.entry-points."ameva.components"]
-amv-tts = "termux_tts.adapter:create_adapter"
+amv-tts = "amv_tts.adapter:create_adapter"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["termux_tts*"]
+include = ["amv_tts*", "termux_tts"]
 

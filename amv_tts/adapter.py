@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-termux_tts.adapter
+amv_tts.adapter
 ===================
 AMEVA Component Protocol v1 — Orchestrator Adapter (v0.8.1 호환)
 
@@ -19,7 +19,7 @@ from ameva_component.exceptions import (
     redact_details,
     redact_text,
 )
-from termux_tts.control.component import TTSControl
+from amv_tts.control.component import TTSControl
 
 
 class TTSOrchestratorAdapter(BaseOrchestratorAdapter):
@@ -30,7 +30,7 @@ class TTSOrchestratorAdapter(BaseOrchestratorAdapter):
     요청 모델과 실행 모델이 다르면 fallback_used=True를 명시합니다.
     """
 
-    COMPONENT_ID = "termux-tts"
+    COMPONENT_ID = "amv-tts"
 
     _RETRYABLE_CODES: frozenset[str] = frozenset({
         "REMOTE_TIMEOUT",

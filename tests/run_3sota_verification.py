@@ -18,12 +18,12 @@ import subprocess
 import numpy as np
 from pathlib import Path
 
-# Add termux-tts repo to python path
-repo_dir = Path.home() / "termux-tts-repo"
+# Add amv-tts repo to python path
+repo_dir = Path.home() / "amv-tts-repo"
 if str(repo_dir) not in sys.path:
     sys.path.insert(0, str(repo_dir))
 
-from termux_tts.engine_sota import SOTANeuralEngine, SOTABackend
+from amv_tts.engine_sota import SOTANeuralEngine, SOTABackend
 
 out_dir = Path.home() / "tts_test_s25"
 out_dir.mkdir(parents=True, exist_ok=True)

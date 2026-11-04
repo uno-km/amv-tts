@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Hardware abstraction gateway and dynamic ameva-runtime soft-dependency resolver for termux-tts.
+Hardware abstraction gateway and dynamic ameva-runtime soft-dependency resolver for amv-tts.
 Provides strict Zero-Silent-Fallback [AMEVA-TTS-E001] compliance, hardware-agnostic routing,
 and seamless fallback to Tier 1 DSP Formant / Tier 2 Native voice when running standalone.
 """
@@ -15,14 +15,14 @@ from typing import Optional, Tuple, Any
 
 from .exceptions import VulkanInitializationError
 
-logger = logging.getLogger("termux_tts.hardware")
+logger = logging.getLogger("amv_tts.hardware")
 
 ERROR_AMEVA_TTS_E001 = (
     "[FAIL-FAST] [ERROR: AMEVA-TTS-E001] GPU acceleration requires 'ameva-runtime' and provisioned Vulkan assets.\n"
     "Cause: Hardware acceleration runtime or native Vulkan engine is not installed.\n"
     "Action Required: Run one-click provisioning via:\n"
-    "  $ termux-tts install --tier high\n"
-    "  (Or run without GPU: termux-tts synth -e dsp -t \"...\")\n"
+    "  $ amv-tts install --tier high\n"
+    "  (Or run without GPU: amv-tts synth -e dsp -t \"...\")\n"
     "Documentation: https://uno-km.vercel.app/lib/tts/"
 )
 
@@ -51,12 +51,12 @@ def _require_gpu_runtime(requested_device: str) -> None:
     Every explicit GPU request goes through here. There is no CPU fallback: the caller gets
     RuntimeRequiredError and the CLI exits with status 69.
     """
-    from termux_tts.exceptions import RuntimeRequiredError
+    from amv_tts.exceptions import RuntimeRequiredError
     try:
         from ameva_device import AmevaRuntimeRequiredError, require_ameva_runtime
     except ImportError as exc:
         raise RuntimeRequiredError(
-            "[AMU_ERR_RUNTIME_REQUIRED] termux-tts: GPU execution (device='%s') needs ameva-runtime (AMUDA), "
+            "[AMU_ERR_RUNTIME_REQUIRED] amv-tts: GPU execution (device='%s') needs ameva-runtime (AMUDA), "
             "and the shared check library 'ameva-device-sdk' is missing from this installation.\n"
             "Nothing was run, and no CPU fallback was used.\n"
             "Install:\n"
@@ -67,7 +67,7 @@ def _require_gpu_runtime(requested_device: str) -> None:
         ) from exc
     try:
         require_ameva_runtime(
-            "termux-tts", "GPU execution (device='%s')" % requested_device,
+            "amv-tts", "GPU execution (device='%s')" % requested_device,
             min_version=GPU_RUNTIME_MIN_VERSION,
         )
     except AmevaRuntimeRequiredError as exc:
@@ -83,7 +83,7 @@ def _note_cpu_instead(reason: str) -> None:
     if reason in _NOTED_CPU_REASONS:
         return
     _NOTED_CPU_REASONS.add(reason)
-    sys.stderr.write("[termux-tts] GPU not used: %s. This run uses the CPU. "
+    sys.stderr.write("[amv-tts] GPU not used: %s. This run uses the CPU. "
                      "To enable the GPU: pip install ameva-runtime (https://github.com/uno-km/ameva-runtime-releases)\n" % reason)
     sys.stderr.flush()
 
@@ -105,7 +105,7 @@ def resolve_device_backend(
     if req_dev == "opencl":
         _require_gpu_runtime(req_dev)
         raise VulkanInitializationError(
-            "[FAIL-FAST] termux-tts has no OpenCL synthesis engine. "
+            "[FAIL-FAST] amv-tts has no OpenCL synthesis engine. "
             "Use '--device vulkan' (needs ameva-runtime) or '--device cpu'."
         )
     # Explicit GPU/Vulkan requested
@@ -340,11 +340,11 @@ def resolve_device(requested_device: str = "auto") -> Tuple[str, int]:
 
 
 def get_optimal_threads() -> int:
-    """Standard Unified Optimal Threads Calculator for termux-tts."""
+    """Standard Unified Optimal Threads Calculator for amv-tts."""
     return detect_hardware().recommended_threads
 
 
 def bind_hardware(engine: Any, requested_device: str = "auto", **kwargs) -> Optional[Any]:
-    """Standard Unified Hardware Binding Interface for termux-tts."""
+    """Standard Unified Hardware Binding Interface for amv-tts."""
     return bind_tts_hardware(engine, requested_device)
 

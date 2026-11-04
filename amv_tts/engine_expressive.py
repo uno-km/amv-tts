@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Expressive Conversational TTS Engine for termux-tts (Tier 4-Expressive).
+Expressive Conversational TTS Engine for amv-tts (Tier 4-Expressive).
 Enables authentic on-device conversational prosody with emotional tags:
 - [sigh]: Natural acoustic exhalation / sigh aspiration
 - [laugh]: Conversational laughter bursts
@@ -24,7 +24,7 @@ from .audio import AudioBuffer
 from .engine_sherpa import SherpaNeuralEngine, SherpaResult
 from .exceptions import TTSInferenceError
 
-logger = logging.getLogger("termux_tts.engine_expressive")
+logger = logging.getLogger("amv_tts.engine_expressive")
 
 
 @dataclass

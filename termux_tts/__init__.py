@@ -1,103 +1,55 @@
-# Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0 OR Commercial-License
+# SPDX-License-Identifier: Apache-2.0
+"""Deprecated alias of :mod:`amv_tts`.
+
+WHAT: ``import termux_tts`` (and ``import termux_tts.<sub>``) keeps working and returns the
+      very same module objects as ``amv_tts``.
+WHY:  the package was renamed from termux-tts to amv-tts in 2.0.0; user code
+      written against the old import name should not break on upgrade.
+HOW:  a meta-path finder maps every ``termux_tts.*`` name to ``amv_tts.*`` and this
+      package replaces itself in ``sys.modules`` with ``amv_tts``.
+
+This alias will be removed in a future major release. Import ``amv_tts`` instead.
 """
-termux-tts: Production-Grade 4-Tier TTS Framework for Android Termux.
-- Tier 1: Parametric DSP Formant Synthesizer Engine (0MB Zero-Dependency)
-- Tier 2: Android System Native Voice Engine Bridge (Samsung / Google Voice)
-- Tier 3: Authentic C++ Subprocess-Isolated Sherpa-ONNX Neural Vocoder (VITS Deep Learning)
-- Tier 4: Pure On-Device Expressive Emotional Synthesizer (Conversational Tags)
-"""
+import importlib
+import importlib.abc
+import importlib.util
+import sys
+import warnings
 
-__version__ = "1.7.0"
+_OLD = "termux_tts"
+_NEW = "amv_tts"
 
-from .engine import TTSEngine, load, doctor, QUALITY_PRESETS
-from .engine_native import NativeAndroidEngine, NativeResult
-from .engine_sherpa import SherpaNeuralEngine, SherpaResult
-from .engine_vulkan import VulkanNeuralEngine, VulkanResult
-from .engine_expressive import ExpressiveEngine, ExpressiveResult
-from .engine_multilingual import MultilingualNeuralEngine, MultilingualResult
-from .engine_sota import SOTANeuralEngine, SOTABackend, SOTAResult
-from .engine_sherpa_capi import SherpaResidentManager, SherpaCapiSession
-from .script_classifier import MultilingualTokenizer, ScriptRegistry, LanguageChunk
-from .installer import run_installation
-from .tokenizer import PhoneticTokenizer, EXPRESSIVE_TAGS
-from .g2p_korean import KoreanG2PEngine, korean_text_to_phonemes
-from .audio import AudioBuffer
-from .exceptions import (
-    TTSError,
-    TTSModelLoadError,
-    TTSInferenceError,
-    VulkanInitializationError,
-    TTSAudioEncodingError,
-    TTSLanguageNotSupportedError,
-    AmevaTermuxError,
-    TermuxTTSError,
-    ClusterConnectionError,
-    ClusterConfigurationError,
+warnings.warn(
+    f"'{_OLD}' was renamed to '{_NEW}'; import '{_NEW}' instead. "
+    "The old name will be removed in a future major release.",
+    DeprecationWarning,
+    stacklevel=2,
 )
-from . import cluster
-from .cluster import (
-    parse_cluster_rpc_spec,
-    verify_rpc_cluster_nodes,
-    verify_rpc_cluster_health,
-)
-from .hardware import HardwareProfile, detect_hardware, resolve_device
-from .downloader import list_models, download_model, resolve_model_path
 
-# Backward-compatibility alias
-ONNXNeuralEngine = SherpaNeuralEngine
-ONNXResult = SherpaResult
 
-__version__ = "1.7.0"
-__all__ = [
-    "TTSEngine",
-    "load",
-    "doctor",
-    "NativeAndroidEngine",
-    "NativeResult",
-    "SherpaNeuralEngine",
-    "SherpaResult",
-    "VulkanNeuralEngine",
-    "VulkanResult",
-    "ExpressiveEngine",
-    "ExpressiveResult",
-    "MultilingualNeuralEngine",
-    "MultilingualResult",
-    "SOTANeuralEngine",
-    "SOTABackend",
-    "SOTAResult",
-    "SherpaResidentManager",
-    "SherpaCapiSession",
-    "MultilingualTokenizer",
-    "ScriptRegistry",
-    "LanguageChunk",
-    "run_installation",
-    "ONNXNeuralEngine",
-    "ONNXResult",
-    "QUALITY_PRESETS",
-    "PhoneticTokenizer",
-    "KoreanG2PEngine",
-    "korean_text_to_phonemes",
-    "EXPRESSIVE_TAGS",
-    "AudioBuffer",
-    "HardwareProfile",
-    "detect_hardware",
-    "resolve_device",
-    "list_models",
-    "download_model",
-    "resolve_model_path",
-    "AmevaTermuxError",
-    "TermuxTTSError",
-    "ClusterConnectionError",
-    "ClusterConfigurationError",
-    "cluster",
-    "parse_cluster_rpc_spec",
-    "verify_rpc_cluster_nodes",
-    "verify_rpc_cluster_health",
-    "TTSError",
-    "TTSModelLoadError",
-    "TTSInferenceError",
-    "VulkanInitializationError",
-    "TTSAudioEncodingError",
-    "TTSLanguageNotSupportedError"
-]
+class _AliasLoader(importlib.abc.Loader):
+    def create_module(self, spec):
+        return importlib.import_module(_NEW + spec.name[len(_OLD):])
+
+    def exec_module(self, module):
+        return None
+
+
+class _AliasFinder(importlib.abc.MetaPathFinder):
+    _loader = _AliasLoader()
+
+    def find_spec(self, fullname, path=None, target=None):
+        if not fullname.startswith(_OLD + "."):
+            return None
+        if fullname.endswith(".__main__"):
+            # Let runpy load amv_tts/__main__.py through the normal path finder.
+            return None
+        return importlib.util.spec_from_loader(fullname, self._loader)
+
+
+if not any(getattr(f, "_amv_alias_of", None) == _OLD for f in sys.meta_path):
+    _finder = _AliasFinder()
+    _finder._amv_alias_of = _OLD
+    sys.meta_path.insert(0, _finder)
+
+sys.modules[_OLD] = importlib.import_module(_NEW)

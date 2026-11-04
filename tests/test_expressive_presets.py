@@ -1,17 +1,17 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Expressive Presets & Non-Verbal Acoustic Tokens Audit Suite for termux-tts.
+Expressive Presets & Non-Verbal Acoustic Tokens Audit Suite for amv-tts.
 Tests Fast, Balanced, Expressive, Ultra presets and [laugh], [sigh], [breath], [clears_throat] tags.
 """
 
 import time
 import pytest
 import numpy as np
-import termux_tts as tts
-from termux_tts.engine import QUALITY_PRESETS, load
+import amv_tts as tts
+from amv_tts.engine import QUALITY_PRESETS, load
 
-from termux_tts.exceptions import TTSModelLoadError, TTSInferenceError
+from amv_tts.exceptions import TTSModelLoadError, TTSInferenceError
 
 def test_all_four_presets_synthesis():
     try:
@@ -41,14 +41,14 @@ def test_expressive_breath_and_laugh_tokens():
         print(f"\n[PASS EXPRESSIVE SYNTHESIS] Synthesized in {res.elapsed_ms:.1f}ms | Duration={res.duration_sec:.2f}s")
 
 def test_tier4_expressive_engine_tags():
-    from termux_tts.engine_expressive import ExpressiveEngine
+    from amv_tts.engine_expressive import ExpressiveEngine
     # Mock base engine for pure unit testing without binary dependency
     class MockSherpa:
         model_name = "mock-vits"
         sample_rate = 22050
         def synthesize(self, text, speed=1.0):
-            from termux_tts.audio import AudioBuffer
-            from termux_tts.engine_sherpa import SherpaResult
+            from amv_tts.audio import AudioBuffer
+            from amv_tts.engine_sherpa import SherpaResult
             dur = max(0.5, len(text) * 0.08)
             samples = np.zeros(int(22050 * dur), dtype=np.float32)
             buf = AudioBuffer(samples, sample_rate=22050)
