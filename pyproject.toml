@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amv-tts"
-version = "2.0.0"
+version = "2.0.1"
 description = "On-device 4-Tier Text-to-Speech framework utilizing device resources (C++ Sherpa-ONNX Neural, Android Native & Expressive)"
 readme = "README.pypi.md"
 requires-python = ">=3.10"
@@ -84,3 +84,8 @@ amv-tts = "amv_tts.adapter:create_adapter"
 where = ["."]
 include = ["amv_tts*", "termux_tts"]
 
+
+[project.urls]
+Homepage = "https://ameva.pro/lib/tts/"
+Documentation = "https://ameva.pro/lib/tts/"
+Repository = "https://github.com/uno-km/amv-tts"

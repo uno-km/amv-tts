@@ -1,6 +1,6 @@
 {
   "name": "amv-tts",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "On-device Text-to-Speech framework utilizing device resources (DSP Formant Vocoder, ONNX Neural Runtime & Android Native Voice)",
   "main": "index.js",
   "bin": {
@@ -61,5 +61,6 @@
   },
   "engines": {
     "node": ">=16.0.0"
-  }
+  },
+  "homepage": "https://ameva.pro/lib/tts/"
 }
