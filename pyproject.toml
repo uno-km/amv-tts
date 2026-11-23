@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amv-tts"
-version = "2.0.1"
+version = "2.0.2"
 description = "On-device 4-Tier Text-to-Speech framework utilizing device resources (C++ Sherpa-ONNX Neural, Android Native & Expressive)"
 readme = "README.pypi.md"
 requires-python = ">=3.10"
@@ -69,7 +69,7 @@ dependencies = ["numpy>=1.20.0"]
 # To enable GPU: pip install https://github.com/uno-km/ameva-device-sdk/releases/download/v0.2.0/ameva_device_sdk-0.2.0-py3-none-any.whl
 
 [project.optional-dependencies]
-gpu = ["ameva-runtime>=2.0.0"]
+gpu = ["amv-runtime>=2.9.0"]
 onnx = ["onnxruntime>=1.15.0"]
 neural = ["onnxruntime>=1.15.0"]
 dev = ["pytest>=7.0", "paramiko>=3.0"]
