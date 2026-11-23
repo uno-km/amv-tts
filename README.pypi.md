@@ -47,7 +47,7 @@ with tts.load(engine="native", language="en") as engine:
 | **ARM64 CPU** | All Core Profiles | Parametric DSP Formant | **0.0130x** | Validated |
 
 ## Documentation
-- [Official Documentation & API Reference](https://uno-km.vercel.app/lib/tts/)
+- [Official Documentation & API Reference](https://ameva.pro/lib/tts/)
 - [GitHub Repository](https://github.com/uno-km/amv-tts)
 
 ## License

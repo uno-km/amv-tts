@@ -1,6 +1,6 @@
 {
   "name": "amv-tts",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "On-device Text-to-Speech framework utilizing device resources (DSP Formant Vocoder, ONNX Neural Runtime & Android Native Voice)",
   "main": "index.js",
   "bin": {
