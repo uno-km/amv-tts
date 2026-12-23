@@ -56,6 +56,13 @@
   ],
   "author": "AMEVA Foundation",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uno-km/amv-tts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/uno-km/amv-tts/issues"
+  },
   "dependencies": {
     "amv-runtime": ">=2.9.0"
   },
