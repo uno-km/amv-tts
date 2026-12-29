@@ -13,21 +13,26 @@ import argparse
 from pathlib import Path
 import numpy as np
 from .engine import load, doctor
-from amv_tts.exceptions import RuntimeRequiredError
+from amv_tts.exceptions import AmevaTermuxError, RuntimeRequiredError
 
 def main():
     """CLI entry point.
 
     A GPU request without a usable amv-runtime ends here with the shared explanation on stderr
-    and exit status 69, whichever sub-command raised it.
+    and exit status 69, whichever sub-command raised it. Any other known error is one message on
+    stderr and exit status 1; set AMV_TTS_TRACEBACK=1 to see where it was raised.
     """
-    from amv_tts.exceptions import RuntimeRequiredError
     try:
         return _main_impl()
     except RuntimeRequiredError as err:
         sys.stderr.write(str(err))
         sys.stderr.flush()
         return 69
+    except AmevaTermuxError as err:
+        if os.environ.get("AMV_TTS_TRACEBACK") == "1":
+            raise
+        print(f"[ERROR] {err}", file=sys.stderr)
+        return 1
 
 
 def _main_impl():
@@ -41,6 +46,8 @@ def _main_impl():
         prog="amv-tts",
         description="Termux Neural & Native Text-to-Speech Engine"
     )
+    from amv_tts import __version__
+    parser.add_argument("-v", "--version", action="version", version=f"amv-tts {__version__}")
     subparsers = parser.add_subparsers(dest="command", help="Sub-commands")
 
     # 1. Synth (4-Tier Speech Synthesis)
@@ -209,7 +216,7 @@ def _main_impl():
     elif args.command == "doctor":
         diag = doctor()
         print("=" * 60)
-        print("   TERMUX-TTS 12-STAGE VULKAN HARDWARE DIAGNOSTICS")
+        print("   AMV-TTS 12-STAGE VULKAN HARDWARE DIAGNOSTICS")
         print("=" * 60)
         for k, v in diag.items():
             print(f"  - {k:30s}: {v}")
@@ -314,5 +321,5 @@ def _main_impl():
         parser.print_help()
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
 
