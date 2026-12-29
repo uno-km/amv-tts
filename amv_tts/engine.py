@@ -159,12 +159,7 @@ class TTSEngine:
 
         # Explicit Tier 3: Neural (Sherpa-ONNX CPU)
         if t in ("neural", "onnx", "sherpa", "vits"):
-            return SherpaNeuralEngine(
-                model_path=self.model_path,
-                language=self.language,
-                device=self.requested_device,
-                threads=self.threads,
-                sample_rate=self.sample_rate or 22050,
+            return self._installed_voice(
                 model_type="vits",
                 rpc=self.rpc,
                 tensor_split=self.tensor_split,
@@ -213,15 +208,7 @@ class TTSEngine:
         elif t == "auto":
             # 1. Check if SherpaNeuralEngine assets exist
             try:
-                return SherpaNeuralEngine(
-                    model_path=self.model_path,
-                    language=self.language,
-                    device=self.requested_device,
-                    threads=self.threads,
-                    sample_rate=self.sample_rate or 22050,
-                    rpc=self.rpc,
-                    tensor_split=self.tensor_split,
-                )
+                return self._installed_voice(rpc=self.rpc, tensor_split=self.tensor_split)
             except TTSModelLoadError as err:
                 logger.info("Auto tier: Neural model assets not ready (%s). Probing native system voice...", err)
 
@@ -241,6 +228,27 @@ class TTSEngine:
                 f"[FAIL-FAST] Unknown engine_type '{self.requested_engine_type}'. "
                 f"Available tiers: ['auto', 'native', 'neural', 'expressive', 'multilingual', 'kokoro', 'melo', 'supertonic']"
             )
+
+    def _installed_voice(self, language: Optional[str] = None, **kwargs) -> SherpaNeuralEngine:
+        """A Sherpa engine for `language`; with "auto", the installed Korean voice, else the English one."""
+        language = language or self.language
+        candidates = ("ko", "en") if language == "auto" else (language,)
+        for candidate in candidates:
+            try:
+                engine = SherpaNeuralEngine(
+                    model_path=self.model_path,
+                    language=candidate,
+                    device=self.requested_device,
+                    threads=self.threads,
+                    sample_rate=self.sample_rate or 22050,
+                    **kwargs,
+                )
+            except TTSModelLoadError:
+                if candidate == candidates[-1]:
+                    raise
+            else:
+                self._voice_language = candidate
+                return engine
 
     @property
     def active_backend(self) -> str:
@@ -344,6 +352,16 @@ class TTSEngine:
                 mode=mode,
                 **kwargs
             )
+
+        # Without a set language, read English text with the English voice when it is installed
+        if (target_lang == "auto" and len(detected_langs) == 1 and isinstance(self.synth_engine, SherpaNeuralEngine)
+                and self.model_path is None):
+            wanted = next(iter(detected_langs))
+            if wanted in ("ko", "en") and wanted != self._voice_language:
+                try:
+                    self.synth_engine = self._installed_voice(wanted, rpc=self.rpc, tensor_split=self.tensor_split)
+                except TTSModelLoadError as err:
+                    logger.info("No '%s' voice installed, keeping '%s': %s", wanted, self._voice_language, err)
 
         # 4. Standard single-language engine / SOTA engine
         if hasattr(self.synth_engine, "synthesize"):

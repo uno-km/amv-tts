@@ -45,7 +45,8 @@ amv-tts doctor
 ```python
 import amv_tts as tts
 
-# Set the language: without it, load() does not find the installed voices.
+# Without a language, load() uses the installed Korean voice, else the English one,
+# and reads English text with the English voice when it is installed.
 with tts.load(language="en") as engine:
     result = engine.synthesize("Hello from Python.", output="hello.wav")
     print(result.duration_sec, result.elapsed_ms, result.rtf, result.backend)
