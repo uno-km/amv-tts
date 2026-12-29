@@ -22,6 +22,7 @@ from typing import Optional, Dict, List, Any
 import numpy as np
 
 from .audio import AudioBuffer
+from . import engine_libs
 from .exceptions import TTSModelLoadError, TTSInferenceError
 
 logger = logging.getLogger("amv_tts.engine_sherpa_capi")
@@ -166,6 +167,7 @@ def find_sherpa_capi_library() -> Optional[str]:
         return override
 
     candidates = [
+        str(engine_libs.LIB_DIR / "libsherpa-onnx-c-api.so"),
         "libsherpa-onnx-c-api.so",
         "/data/data/com.termux/files/usr/lib/libsherpa-onnx-c-api.so",
         str(Path.home() / ".local" / "lib" / "libsherpa-onnx-c-api.so"),
@@ -201,10 +203,16 @@ def get_sherpa_capi_cdll():
         )
 
     try:
+        # The library itself looks into $PREFIX/lib first, where another package may have put its own
+        # libonnxruntime.so. The linker takes the one that is already loaded.
+        own_runtime = Path(lib_path).with_name("libonnxruntime.so")
+        if Path(lib_path).parent == engine_libs.LIB_DIR and own_runtime.is_file():
+            ctypes.CDLL(str(own_runtime), mode=ctypes.RTLD_GLOBAL)
         cdll = ctypes.CDLL(lib_path)
     except Exception as err:
         raise TTSModelLoadError(
-            f"[FAIL-FAST] Failed to load libsherpa-onnx-c-api shared library from '{lib_path}': {err}"
+            f"[FAIL-FAST] Failed to load libsherpa-onnx-c-api shared library from '{lib_path}': {err}\n"
+            "Another package may have replaced libonnxruntime.so. 'amv-tts install' repairs this."
         ) from err
 
     # Setup function signatures

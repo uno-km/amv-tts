@@ -10,10 +10,15 @@ from __future__ import annotations
 import os
 import sys
 import tarfile
+import tempfile
+import time
 import urllib.request
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Optional, List, Dict, Any
+
+from . import engine_libs
 
 
 def _resolve_package_version() -> Optional[str]:
@@ -195,12 +200,12 @@ def install_engine_binary(force: bool = False, dedicate: bool = False) -> Path:
     binary_path = bin_dir / "sherpa-onnx-offline-tts"
     lib_dir = Path(os.environ.get("PREFIX", "/data/data/com.termux/files/usr")) / "lib"
 
-    if dedicate and binary_path.is_symlink():
+    if (dedicate or not force) and binary_path.is_symlink():
         if ".local/share/ameva" in str(binary_path.resolve()):
-            print("  [DEDICATE] AMEVA Runtime managed engine detected. Preserving co-existence (<0.002s).")
+            print("  [OK] The engine belongs to amv-runtime and stays as it is.")
             return binary_path
 
-    if binary_path.exists() and is_valid_elf(binary_path) and not force:
+    if is_valid_elf(binary_path) and engine_libs.is_stored(binary_path) and not force:
         print(f"  [OK] Native CPU engine binary already exists and verified: {binary_path}")
         return binary_path
 
@@ -243,20 +248,24 @@ def install_engine_binary(force: bool = False, dedicate: bool = False) -> Path:
         shutil.rmtree(staging_dir, ignore_errors=True)
         raise RuntimeError("sherpa-onnx-offline-tts binary not found inside extracted archive.")
 
-    shutil.copy2(found_bin, binary_path)
-    binary_path.chmod(0o755)
-
+    # The libraries go into the folder of this package: $PREFIX/lib has files of the same names from other
+    # packages, so it gets only what is missing there.
+    libraries = [p for p in staging_dir.rglob("*.so*") if p.is_file()]
+    if is_valid_elf(binary_path) and not force and binary_path.read_bytes() != found_bin.read_bytes():
+        engine_libs.store(libraries, [])
+        print(f"  [!] {binary_path} is another build and stays as it is ('amv-tts install --force' replaces it).")
+    else:
+        part = binary_path.with_name(f".{binary_path.name}.part")
+        shutil.copy2(found_bin, part)
+        part.chmod(0o755)
+        os.replace(part, binary_path)
+        engine_libs.store(libraries, [binary_path])
     lib_dir.mkdir(parents=True, exist_ok=True)
-    for so_file in staging_dir.rglob("*.so*"):
-        if so_file.is_file():
-            target_so = lib_dir / so_file.name
-            if not force and target_so.is_file() and is_valid_elf(target_so):
-                continue  # Preserve existing healthy shared library
+    for so_file in libraries:
+        target_so = lib_dir / so_file.name
+        if not is_valid_elf(target_so):
             shutil.copy2(so_file, target_so)
-            try:
-                target_so.chmod(0o755)
-            except OSError:
-                pass
+            target_so.chmod(0o755)
 
     shutil.rmtree(staging_dir, ignore_errors=True)
     print(f"  [SUCCESS] Native CPU engine installed: {binary_path}")
@@ -368,10 +377,11 @@ def provision_neural_model_archive(language: str, force: bool = False) -> Path:
         ) from err
 
 
-def run_installation(models: str = "default", force: bool = False, play: bool = True, dedicate: bool = False):
+def run_installation(models: str = "default", force: bool = False, play: bool = True, dedicate: bool = False) -> bool:
     """
     Pure CPU Native Automated Provisioner for amv-tts.
     Installs pre-compiled ARM64 Sherpa-ONNX CPU engine and standard models (Korean + English + Kokoro-82M).
+    Returns whether the engine, every requested model and the self-test succeeded.
     """
     print("=" * 70)
     print("   TERMUX-TTS NATIVE CPU AUTOMATED PROVISIONER")
@@ -379,7 +389,11 @@ def run_installation(models: str = "default", force: bool = False, play: bool = 
 
     # 1. Install pre-compiled Sherpa-ONNX CPU native binary
     print("\n[STEP 1/3] Provisioning ARM64 Sherpa-ONNX Native CPU Engine...")
-    install_engine_binary(force=force, dedicate=dedicate)
+    try:
+        install_engine_binary(force=force, dedicate=dedicate)
+    except (RuntimeError, OSError) as err:
+        print(f"\n[ERROR] The engine is not installed: {err}", file=sys.stderr)
+        return False
 
     # 2. Provision Neural Speech Models
     # Default is Korean (ko) + English (en) + Kokoro-82M Studio Model (kokoro)
@@ -392,42 +406,50 @@ def run_installation(models: str = "default", force: bool = False, play: bool = 
         langs_to_install = [l.strip() for l in raw_models.split(",") if l.strip()]
 
     print(f"\n[STEP 2/3] Provisioning Neural Speech Models: {langs_to_install}...")
+    failed = []
     for item in langs_to_install:
         try:
             provision_neural_model_archive(item, force=force)
         except Exception as e:
-            print(f"  [-] Model '{item}' provisioning note: {e}")
+            failed.append(item)
+            print(f"  [FAILED] Model '{item}': {e}")
 
-    # 3. On-Device Verification
+    # 3. On-Device Verification, with a voice that was installed just now
     print("\n[STEP 3/3] Running On-Device Self-Test...")
-    test_wav = Path.home() / "install_test_tts.wav"
-
-    try:
-        from .engine import load
-        with load(language="en", device="cpu") as eng:
-            eng.synthesize("Hello, Termux CPU speech synthesis is ready.", output=str(test_wav))
-        proc_returncode = 0
-        proc_stderr = ""
-    except Exception as tts_err:
-        proc_returncode = 1
-        proc_stderr = str(tts_err)
-
-    if proc_returncode == 0:
-        print("  [VERIFIED] On-device native CPU synthesis self-test passed!")
-        player = shutil.which("termux-media-player") or shutil.which("play-audio")
-        if play and player:
-            print("  [PLAYBACK] Playing verification audio through physical speaker...")
-            if shutil.which("termux-volume"):
-                import subprocess
-                subprocess.run(["termux-volume", "music", "10"], check=False)
-            import subprocess
-            subprocess.run([player, str(test_wav)], check=False)
+    test_text = {"en": "Hello, speech synthesis is ready.", "ko": "안녕하세요. 음성 합성이 준비되었습니다."}
+    language = next((item for item in ("en", "ko") if item in langs_to_install and item not in failed), None)
+    tested = False
+    if language is None:
+        print("  [SKIPPED] The self-test needs the English or the Korean voice.")
     else:
-        print(f"  [FAIL-FAST] Self-test returned error: {proc_stderr}")
+        with tempfile.TemporaryDirectory() as folder:
+            test_wav = Path(folder) / "test.wav"
+            try:
+                from .engine import load
+                with load(language=language, device="cpu") as eng:
+                    eng.synthesize(test_text[language], output=str(test_wav))
+                tested = True
+                print("  [VERIFIED] The engine has made speech from text.")
+            except Exception as tts_err:
+                failed.append("self-test")
+                print(f"  [FAILED] Self-test: {tts_err}")
+            player = shutil.which("termux-media-player") or shutil.which("play-audio")
+            if tested and play and player:
+                print("  [PLAYBACK] Playing the test through the speaker...")
+                if shutil.which("termux-volume"):
+                    subprocess.run(["termux-volume", "music", "10"], check=False)
+                command = [player, "play", str(test_wav)] if player.endswith("termux-media-player") else [player, str(test_wav)]
+                subprocess.run(command, check=False)
+                if player.endswith("termux-media-player"):
+                    time.sleep(4)  # it plays in the background and needs the file
 
     print("=" * 70)
+    if failed:
+        print(f"[ERROR] Not finished: {', '.join(failed)} failed.", file=sys.stderr)
+        return False
     print("   INSTALLATION COMPLETE! YOU CAN NOW USE 'amv-tts' DIRECTLY.")
     print("=" * 70)
+    return True
 
 
 def main():
@@ -439,7 +461,8 @@ def main():
     parser.add_argument("--no-play", action="store_true", help="Disable test sound playback")
     args = parser.parse_args()
 
-    run_installation(models=args.models, force=args.force, play=not args.no_play, dedicate=args.dedicate)
+    if not run_installation(models=args.models, force=args.force, play=not args.no_play, dedicate=args.dedicate):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

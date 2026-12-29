@@ -217,11 +217,12 @@ def _main_impl():
 
     elif args.command == "install":
         from .installer import run_installation
-        run_installation(
+        if not run_installation(
             models=getattr(args, "models", "default"),
             force=args.force,
             play=not args.no_play
-        )
+        ):
+            sys.exit(1)
 
     elif args.command == "profile":
         from .speaker_profile import SpeakerProfile, SpeakerProfileEngine, ProfileNotFoundError

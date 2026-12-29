@@ -21,6 +21,7 @@ from typing import Optional, List, Dict, Any, Set
 
 import numpy as np
 
+from . import engine_libs
 from .audio import AudioBuffer
 from .exceptions import TTSModelLoadError, TTSInferenceError
 from .script_classifier import MultilingualTokenizer, LanguageChunk, ScriptRegistry
@@ -208,7 +209,7 @@ class MultilingualNeuralEngine:
                 env = os.environ.copy()
                 env["LANG"] = "C.UTF-8"
                 env["LC_ALL"] = "C.UTF-8"
-                res = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=60)
+                res = subprocess.run(cmd, capture_output=True, text=True, env=engine_libs.environment(cmd[0], env), timeout=600)
                 if res.returncode != 0 or not os.path.exists(temp_wav):
                     raise TTSInferenceError(f"[FAIL-FAST] Korean chunk failed for '{text}': {res.stderr}")
                 return AudioBuffer.from_wav_file(temp_wav)
@@ -242,7 +243,7 @@ class MultilingualNeuralEngine:
                 env = os.environ.copy()
                 env["LANG"] = "C.UTF-8"
                 env["LC_ALL"] = "C.UTF-8"
-                res = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=60)
+                res = subprocess.run(cmd, capture_output=True, text=True, env=engine_libs.environment(cmd[0], env), timeout=600)
                 if res.returncode != 0 or not os.path.exists(temp_wav) or os.path.getsize(temp_wav) == 0:
                     if "empty ids for word" in res.stderr:
                         logger.warning("OOV word '%s' in English dictionary; inserting soft breath pause.", text)

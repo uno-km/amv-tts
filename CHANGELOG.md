@@ -1,3 +1,13 @@
+# v2.0.5 — works next to amv-vision
+
+### Fixed
+- After `amv-vision install` no speech could be made ("cannot locate symbol OrtGetApiBase"): python-onnxruntime replaces `libonnxruntime.so` in `$PREFIX/lib`. The engine has its libraries in a folder of this package now (`~/.local/share/amv-tts/lib`) and leaves files of other packages alone. Run `amv-tts install` once after the update.
+- `amv-tts install` ends with exit code 1 and names what failed; it said "INSTALLATION COMPLETE" without an engine or a voice. The self-test uses the voice that was installed and leaves no file behind.
+- An engine that you have built yourself is replaced only with `--force`.
+- A long text may take 10 minutes instead of one.
+
+---
+
 # v2.0.4 (2026-12-29) — Exact version strings and current package names
 
 ### Fixed

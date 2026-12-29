@@ -19,6 +19,7 @@ from typing import Optional, List, Dict, Any, Union
 
 from .audio import AudioBuffer
 from .exceptions import TTSModelLoadError, TTSInferenceError
+from . import engine_libs
 from .hardware import get_clean_execution_env
 from .cluster import parse_cluster_rpc_spec, verify_rpc_cluster_nodes
 
@@ -407,8 +408,8 @@ class SherpaNeuralEngine:
                 cmd,
                 capture_output=True,
                 text=True,
-                env=env,
-                timeout=60,
+                env=engine_libs.environment(cmd[0], env),
+                timeout=600,  # a phone needs more than a minute for a long text
             )
 
             if res.returncode != 0:
