@@ -161,6 +161,11 @@ class SherpaOnnxGeneratedAudio(ctypes.Structure):
 _CACHED_CDLL = None
 
 
+def model_files(folder: Path) -> List[Path]:
+    """The models in a folder, the best first: the int8 file of the Chinese voice took three times as long on a phone."""
+    return sorted(folder.glob("*.onnx"), key=lambda p: ("int8" in p.name, p.name))
+
+
 def names_language(folder: str, language: str) -> bool:
     """Whether a voice folder is named after the language: "vits-piper-es_ES-..." for "es", but not "vits-..." for "it".
 
@@ -466,7 +471,7 @@ class SherpaResidentManager:
                 if not cand.is_dir():
                     continue
 
-                onnx_files = list(cand.glob("*.onnx"))
+                onnx_files = model_files(cand)
                 if not onnx_files:
                     continue
 

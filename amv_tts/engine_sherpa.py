@@ -22,7 +22,7 @@ from .exceptions import TTSModelLoadError, TTSInferenceError
 from . import engine_libs
 from .hardware import device_model_name, get_clean_execution_env
 from .cluster import parse_cluster_rpc_spec, verify_rpc_cluster_nodes
-from .engine_sherpa_capi import names_language
+from .engine_sherpa_capi import model_files, names_language
 
 logger = logging.getLogger("amv_tts.engine_sherpa")
 
@@ -146,7 +146,7 @@ class SherpaNeuralEngine:
                     voices = cand / "voices.bin"
                     tokens = cand / "tokens.txt"
                     data_dir = cand / "espeak-ng-data"
-                    onnx_files = list(cand.glob("*.onnx"))
+                    onnx_files = model_files(cand)
                     if onnx_files and voices.exists() and tokens.exists():
                         return {
                             "model": str(onnx_files[0]),
@@ -205,7 +205,7 @@ class SherpaNeuralEngine:
                         continue
                     tokens = cand / "tokens.txt"
                     lexicon = cand / "lexicon.txt"
-                    onnx_files = list(cand.glob("*.onnx"))
+                    onnx_files = model_files(cand)
                     if onnx_files and tokens.exists() and lexicon.exists():
                         return {
                             "model": str(onnx_files[0]),
@@ -227,7 +227,7 @@ class SherpaNeuralEngine:
                 continue
 
             chosen_dir = sdir
-            onnx_files = list(sdir.glob("*.onnx"))
+            onnx_files = model_files(sdir)
 
             # If sdir does not directly contain .onnx, search language-specific subdirectories
             if not onnx_files:
@@ -245,16 +245,16 @@ class SherpaNeuralEngine:
 
                 for sub in target_subdirs:
                     cand = sdir / sub
-                    if cand.is_dir() and list(cand.glob("*.onnx")):
+                    if cand.is_dir() and model_files(cand):
                         chosen_dir = cand
-                        onnx_files = list(cand.glob("*.onnx"))
+                        onnx_files = model_files(cand)
                         break
 
                 # Fallback: scan any subdirectory matching language tag
                 if not onnx_files:
                     for sub in sdir.iterdir():
                         if sub.is_dir() and names_language(sub.name, norm_lang):
-                            cand_onnx = list(sub.glob("*.onnx"))
+                            cand_onnx = model_files(sub)
                             if cand_onnx:
                                 chosen_dir = sub
                                 onnx_files = cand_onnx

@@ -23,9 +23,10 @@ def test_a_folder_belongs_to_a_language_only_by_its_own_part(folder, language, s
 def test_a_chinese_voice_without_espeak_data_is_found(tmp_path):
     voice = tmp_path / "vits-zh-aishell3"
     voice.mkdir()
-    for name in ("vits-aishell3.onnx", "tokens.txt", "lexicon.txt", "number.fst", "date.fst"):
+    for name in ("vits-aishell3.int8.onnx", "vits-aishell3.onnx", "tokens.txt", "lexicon.txt", "number.fst", "date.fst"):
         (voice / name).write_bytes(b"x")
     assets = SherpaResidentManager.resolve_model_assets(MagicMock(), "zh", custom_dir=str(tmp_path))
+    assert assets["model"] == str(voice / "vits-aishell3.onnx")
     assert assets["lexicon"] == str(voice / "lexicon.txt")
     assert assets["data_dir"] == ""
     assert assets["rule_fsts"] == f"{voice / 'date.fst'},{voice / 'number.fst'}"

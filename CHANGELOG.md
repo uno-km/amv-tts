@@ -8,6 +8,7 @@
 - `--save-settings` keeps these options for the next start. All of it is described in `docs/SERVER.md`.
 
 ### Changed
+- The Chinese voice uses the larger of its two model files. Which one was used depended on the order in the folder, and the int8 file takes about three times as long (25 instead of 9 seconds for one sentence on a Galaxy A35).
 - Reading a voice profile takes about a fifth of the time (42 instead of 224 ms on a Galaxy A35), with the same result.
 
 ### Fixed
