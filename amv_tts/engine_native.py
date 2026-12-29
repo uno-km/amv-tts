@@ -59,7 +59,7 @@ class NativeAndroidEngine:
             raise TTSInferenceError(
                 "[FAIL-FAST] 'termux-tts-speak' binary not found on this system. "
                 "NativeAndroidEngine requires an Android Termux environment with 'termux-api' installed (run 'pkg install termux-api'). "
-                "If running on non-Android Linux/macOS/Windows, please use '--engine dsp' or '--engine onnx'."
+                "If running on non-Android Linux/macOS/Windows, please use '--engine neural' (after 'amv-tts install')."
             )
 
         t0 = time.perf_counter()

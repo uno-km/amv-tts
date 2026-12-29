@@ -149,6 +149,8 @@ def _main_impl():
             detected = list(MultilingualTokenizer.detect_languages(target_text))
             if len(detected) == 1:
                 effective_lang = detected[0]
+            elif "ko" in detected:  # Korean voice; other scripts in the text are transliterated
+                effective_lang = "ko"
 
         with load(
             model=args.model,

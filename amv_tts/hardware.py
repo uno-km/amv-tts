@@ -21,8 +21,8 @@ ERROR_AMEVA_TTS_E001 = (
     "[FAIL-FAST] [ERROR: AMEVA-TTS-E001] GPU acceleration requires 'amv-runtime' and provisioned Vulkan assets.\n"
     "Cause: Hardware acceleration runtime or native Vulkan engine is not installed.\n"
     "Action Required: Run one-click provisioning via:\n"
-    "  $ amv-tts install --tier high\n"
-    "  (Or run without GPU: amv-tts synth -e dsp -t \"...\")\n"
+    "  $ pip install amv-runtime && ameva install --modality tts\n"
+    "  (Or run without GPU: amv-tts synth --device cpu -t \"...\")\n"
     "Documentation: https://ameva.pro/lib/tts/"
 )
 
@@ -123,7 +123,7 @@ def resolve_device_backend(
                 raise VulkanInitializationError(
                     f"[FAIL-FAST] [ERROR: AMEVA-TTS-E002] Vulkan hardware acceleration is not supported on this device.\n"
                     f"Cause: No usable Vulkan physical device or ICD driver library found.\n"
-                    f"Action Required: Use CPU or DSP synthesis via '--device cpu' or '--engine dsp'."
+                    f"Action Required: Use CPU synthesis via '--device cpu'."
                 )
         except VulkanInitializationError:
             raise
@@ -131,7 +131,7 @@ def resolve_device_backend(
             logger.debug("TtsAdapter diagnostic exception: %s", e)
             raise VulkanInitializationError(
                 f"[FAIL-FAST] [ERROR: AMEVA-TTS-E002] Vulkan hardware acceleration check failed: {e}\n"
-                f"Action Required: Use CPU or DSP synthesis via '--device cpu' or '--engine dsp'."
+                f"Action Required: Use CPU synthesis via '--device cpu'."
             ) from e
 
         effective_eng = req_eng if req_eng not in ("auto", "gpu") else "vulkan"
@@ -140,7 +140,7 @@ def resolve_device_backend(
     # Auto mode: probe if amv-runtime is available
     if req_dev == "auto":
         if ameva_mod is None:
-            _note_cpu_instead("amv-runtime (AMUDA) is not installed; operating in Tier 1 (Parametric DSP Formant) mode")
+            _note_cpu_instead("amv-runtime (AMUDA) is not installed")
             return "cpu", req_eng
 
         try:

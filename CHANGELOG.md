@@ -4,6 +4,10 @@
 - Installation hints name the packages that exist today: `amv-runtime`, `amv-cluster`, `amv-component-sdk`, `amv-device-sdk`.
 - The Node.js module reports the package version instead of `0.1.0`.
 - The documentation link in the GPU error points to ameva.pro.
+- CLI: text that mixes Korean and English no longer fails with "No TTS voice engine available" when the voices are installed.
+- Error messages no longer suggest `-e dsp` or `install --tier high`, which do not exist.
+- Node: `import { load } from 'amv-tts'` works.
+- README: commands and examples rewritten to what the code does; the DSP formant engine and benchmark claims removed.
 
 ---
 

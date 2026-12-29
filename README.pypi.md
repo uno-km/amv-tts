@@ -4,47 +4,76 @@
 [![Python](https://img.shields.io/pypi/pyversions/amv-tts.svg?style=flat-square)](https://pypi.org/project/amv-tts/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-004499.svg?style=flat-square)](https://github.com/uno-km/amv-tts)
 
-> Production-Grade 4-Tier On-Device Speech Synthesis Framework for Mobile & Edge (Zero-Dependency DSP Formant, C++ Vulkan GPU Neural Engine & Android Native Voice Bridge)
+> On-device text-to-speech for Android Termux: neural voices run with sherpa-onnx on the CPU, or the Android system voice through Termux:API.
 
-## Installation
+## Installation and quick start
 
 ```bash
+pkg install python python-numpy
 pip install amv-tts
+amv-tts install --models ko,en        # sherpa-onnx engine (Android ARM64) and the Korean and English voices
+amv-tts synth -l en -t "Hello from the phone." -o hello.wav
 ```
 
-### 1-Click Automated Engine Provisioning
+The last command writes `hello.wav` and prints:
+
+```
+[SUCCESS] Synthesized via SHERPA_VITS_ARM64 (en_US-lessac-medium) -> hello.wav
+  Duration: ...s | Elapsed: ...ms | RTF: ...x
+```
+
 ```bash
-amv-tts install --tier high
+amv-tts "안녕하세요. 온디바이스 음성 합성입니다." -o annyeong.wav --play
+amv-tts -l ko -t "Hello 방가방가" -o mixed.wav
+amv-tts speak -l en -t "Spoken by the Android system voice."
+amv-tts doctor
 ```
 
-## Quickstart
+`synth` is the default command. The language of a single-language text is detected; text that mixes Korean and English is read with the Korean voice. `--play` needs `termux-media-player` (`pkg install termux-api`) or `play-audio`. `speak` needs `termux-api` and the Termux:API app, and needs no model.
+
+`install --models` accepts `default` (ko, en, kokoro), `all`, or a comma separated list of `ko`, `en`, `kokoro`, `melo`, `supertonic`, `ja`, `zh`, `hi`, `ru`, `es`, `fr`, `de`. Kokoro is selected with `-e kokoro`, MeloTTS with `-e melo`. Synthesis in `ja`, `zh`, `hi`, `ru`, `es`, `fr` and `de` goes through `libsherpa-onnx-c-api.so` and has not been verified for this release.
+
+## Python
 
 ```python
 import amv_tts as tts
 
-# 1. Studio Vulkan GPU Neural Engine
-with tts.load(engine="vulkan", model_tier="high") as engine:
-    result = engine.synthesize("Neural speech synthesis on mobile GPU.", output="speech.wav")
-    print(f"Elapsed: {result.elapsed_ms:.1f}ms (RTF: {result.rtf:.4f}x)")
+# Set the language: without it, load() does not find the installed voices.
+with tts.load(language="en") as engine:
+    result = engine.synthesize("Hello from Python.", output="hello.wav")
+    print(result.duration_sec, result.elapsed_ms, result.rtf, result.backend)
 
-# 2. Zero-Dependency DSP Formant Mode
-with tts.load(engine="dsp", preset="balanced") as engine:
-    result = engine.synthesize("Instant speech generation.", output="dsp.wav")
-    print(f"DSP Latency: {result.elapsed_ms:.1f}ms")
+with tts.load(language="ko") as engine:
+    engine.synthesize("안녕하세요.", output="annyeong.wav")
 
-# 3. Direct Android Native Speaker Output
+# Android system voice (termux-api)
 with tts.load(engine="native", language="en") as engine:
-    engine.speak("Direct hardware speaker output.")
+    engine.speak("Spoken by the system voice.")
 ```
 
-## Benchmarks (Physical Devices)
+`load()` takes `model`, `language`, `preset`, `device`, `threads`, `sample_rate`, `engine`, `tier`. `synthesize()` takes `text`, `output`, `speed`, `speaker_id`, `profile`, `ref_audio`, `ref_text`, `prompt`, `mode`.
 
-| Target Device | Hardware Architecture | Synthesis Engine | Real-Time Factor (RTF) | Status |
-| :--- | :--- | :--- | :---: | :---: |
-| **Galaxy S25** | Snapdragon 8 Elite / Adreno 830 | Vulkan GPU (`lessac-high-fp16`) | **0.993x** | Validated |
-| **Galaxy S25** | Snapdragon 8 Elite / Adreno 830 | Vulkan GPU (`lessac-medium`) | **0.264x** | Validated |
-| **Galaxy A35** | Exynos 1380 / Mali-G68 MP5 | Vulkan GPU (`lessac-medium`) | **1.146x** | Validated |
-| **ARM64 CPU** | All Core Profiles | Parametric DSP Formant | **0.0130x** | Validated |
+## GPU, voice profiles and other engines
+
+- `--device vulkan` (or `-e vulkan`) is an English-only engine. It needs `amv-runtime` (`pip install "amv-tts[gpu]"`, then `ameva install --modality tts`) and a Piper NCNN voice model, which `amv-tts install` does not download. Without them it stops with an error.
+- `amv-tts profile create my_voice -f reference.wav` stores pitch and energy descriptors of a recording; `--profile my_voice` adjusts the waveform toward them. This is not voice cloning.
+- `-e cosyvoice`, `f5tts` and `chattts` need model files that this package does not download.
+
+## Options
+
+| Command | Options [default] |
+| :--- | :--- |
+| `synth` | `text_pos`, `-t`, `--text`, `-o`, `--output` [output.wav], `-l`, `--lang` [auto], `-e`, `--engine` (auto/vulkan/ncnn/gpu/native/neural/onnx/expressive/multilingual/hybrid/kokoro/melo/supertonic/cosyvoice/cosyvoice2/f5/f5tts/chattts/sota) [auto], `-m`, `--model`, `-p`, `--preset` (fast/balanced/expressive/ultra/cinematic/sota) [balanced], `-d`, `--device` (auto/gpu/vulkan/opencl/cpu) [auto], `-b`, `--backend` (auto/gpu/vulkan/opencl/cpu), `--gpu`, `--cpu`, `--tier` (high/medium/balanced/fast/ultra), `-s`, `--speed` [1.0], `--mode` (unified/stitch) [unified], `--threads` [4], `--volume`, `--play`, `--rpc`, `-ts`, `--tensor-split`, `--cluster-rpc-servers`, `--cluster-split-mode`, `--cluster-tensor-split`, `--cluster-vram-budget`, `--ref-audio`, `--ref-text`, `--profile`, `--sid`, `--speaker-id`, `--prompt` |
+| `speak` | `-t`, `--text` **required**, `-l`, `--lang` [ko], `-s`, `--stream` [MUSIC], `--volume` |
+| `doctor` | - |
+| `install` | `--models` [default], `--force`, `--no-play` |
+| `profile create` | `name`, `-f`, `--file` **required** |
+| `profile list` | - |
+| `profile inspect` | `name` |
+| `profile delete` | `name` |
+| `profile compare` | `target1`, `target2` |
+
+`amv-tts component`, `model` and `instance` are added when `amv-component-sdk` is installed. The `--rpc`, `--tensor-split` and `--cluster-*` values are for multi-device setups and were not verified.
 
 ## Documentation
 - [Official Documentation & API Reference](https://ameva.pro/lib/tts/)
@@ -52,12 +81,3 @@ with tts.load(engine="native", language="en") as engine:
 
 ## License
 Apache-2.0 License. Copyright (c) 2026 Eunho Kim (@uno-km).
-
-
-## What's New in v1.7.0 — Tier 5 SOTA Neural Pipelines & Zero-Shot Voice Cloning
-
-- Integrated Tier 5 SOTA ONNX neural synthesis pipelines: CosyVoice 2, F5-TTS, and ChatTTS INT8.
-- Enabled on-device zero-shot voice cloning and conversational prosody control.
-- Eliminated legacy sinusoidal fallback stubs in favor of strict fail-fast error reporting.
-- Added speaker profile and acoustic adaptor CLI commands.
-- Unified GPU neural vocoder dispatch through amv-runtime HAL.

@@ -122,8 +122,6 @@ except Exception as e:
     }
 }
 
-module.exports = {
-    TTSEngine,
-    load: (opts) => new TTSEngine(opts),
-    version: require("../package.json").version
-};
+exports.TTSEngine = TTSEngine;
+exports.load = (opts) => new TTSEngine(opts);
+exports.version = require("../package.json").version;
