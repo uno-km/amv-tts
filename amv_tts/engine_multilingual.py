@@ -161,11 +161,12 @@ class MultilingualNeuralEngine:
                 return str(cand)
         raise TTSModelLoadError("[FAIL-FAST] English NCNN model assets (lessac-high-fp16) not found in cache.")
 
-    def _synthesize_chunk_audio(self, text: str, lang: str, speed: float = 1.0) -> AudioBuffer:
-        """Synthesize a single linguistic chunk via fastest on-device resident engine."""
+    def _synthesize_chunk_audio(self, text: str, lang: str, speed: float = 1.0, speaker_id: Optional[int] = None) -> AudioBuffer:
+        """Synthesize a single linguistic chunk via fastest on-device resident engine. Every voice has its own sample rate."""
+        voice = {} if speaker_id is None else {"speaker_id": speaker_id}
         # 1. Check custom registered engines
         if lang in self._engines:
-            chunk_res = self._engines[lang].synthesize(text, speed=speed)
+            chunk_res = self._engines[lang].synthesize(text, speed=speed, **voice)
             return chunk_res.audio_buffer
 
         # Japanese has no voice of its own in the catalogue; Supertonic reads it.
@@ -177,7 +178,7 @@ class MultilingualNeuralEngine:
                 logger.debug("No Supertonic model; looking for a Japanese voice of the user")
             else:
                 self._engines[lang] = engine
-                return engine.synthesize(text, speed=speed).audio_buffer
+                return engine.synthesize(text, speed=speed, **voice).audio_buffer
 
         # 2. In-Memory Resident C-API Engine (Zero cold-start overhead)
         mgr = self._get_resident_manager()
@@ -189,7 +190,7 @@ class MultilingualNeuralEngine:
                     threads=self.threads,
                     sample_rate=self.sample_rate,
                 )
-                return session.synthesize(text, speed=speed)
+                return session.synthesize(text, speed=speed, **voice)
             except TTSModelLoadError:
                 # If model assets missing or C-API failed, proceed to fallback/fail-fast
                 raise
@@ -214,6 +215,7 @@ class MultilingualNeuralEngine:
                     f"--vits-data-dir={assets['data_dir']}",
                     f"--num-threads={self.threads}",
                     f"--speed={speed:.2f}",
+                    f"--sid={speaker_id or 0}",
                     f"--output-filename={temp_wav}",
                     text
                 ]
@@ -289,9 +291,14 @@ class MultilingualNeuralEngine:
             from .engine_sherpa import SherpaNeuralEngine
             engine = SherpaNeuralEngine(model_path=custom_model, language=lang, threads=self.threads, sample_rate=self.sample_rate)
             self._engines[lang] = engine
-            return engine.synthesize(text, speed=speed).audio_buffer
+            return engine.synthesize(text, speed=speed, **voice).audio_buffer
 
         raise TTSModelLoadError(f"[FAIL-FAST] Unsupported language '{lang}'. Supported languages: ['ko', 'en', 'ja', 'zh', 'hi', 'ru', 'es', 'fr', 'de', 'ar'].")
+
+    @staticmethod
+    def _in_the_voice_of(profile: Any, audio: AudioBuffer) -> AudioBuffer:
+        from .acoustic_adaptor import adapt_waveform_to_profile
+        return AudioBuffer(adapt_waveform_to_profile(audio.samples, audio.sample_rate, profile), sample_rate=audio.sample_rate)
 
     def synthesize(
         self,
@@ -300,6 +307,8 @@ class MultilingualNeuralEngine:
         speed: float = 1.0,
         language: Optional[str] = None,
         mode: str = "unified",
+        speaker_id: Optional[int] = None,
+        speaker_profile: Optional[Any] = None,
     ) -> MultilingualResult:
         """
         Synthesizes speech with natural prosody and zero cross-speaker distortion.
@@ -314,7 +323,6 @@ class MultilingualNeuralEngine:
             raise TTSInferenceError("Cannot synthesize empty text.")
 
         t0 = time.perf_counter()
-        target_sample_rate = self.sample_rate
 
         # -------------------------------------------------------------------
         # Mode 1: Unified Single-Pass Pipeline (BigTech Architecture Standard)
@@ -327,7 +335,9 @@ class MultilingualNeuralEngine:
             unified_text = transliterate_mixed_text(clean_text)
             logger.info("[Multilingual] Unified single-pass execution: '%s' -> '%s'", clean_text, unified_text)
 
-            chunk_buf = self._synthesize_chunk_audio(unified_text, "ko", speed=speed)
+            chunk_buf = self._synthesize_chunk_audio(unified_text, "ko", speed=speed, speaker_id=speaker_id)
+            if speaker_profile is not None:
+                chunk_buf = self._in_the_voice_of(speaker_profile, chunk_buf)
             elapsed_ms = (time.perf_counter() - t0) * 1000.0
             dur_sec = chunk_buf.duration_seconds
             rtf = (elapsed_ms / 1000.0) / max(0.001, dur_sec)
@@ -339,7 +349,7 @@ class MultilingualNeuralEngine:
             return MultilingualResult(
                 text=clean_text,
                 audio_buffer=chunk_buf,
-                sample_rate=target_sample_rate,
+                sample_rate=chunk_buf.sample_rate,
                 duration_sec=dur_sec,
                 elapsed_ms=elapsed_ms,
                 rtf=rtf,
@@ -357,28 +367,21 @@ class MultilingualNeuralEngine:
 
         detected_langs = list(dict.fromkeys(c.language for c in chunks))
 
+        buffers = [self._synthesize_chunk_audio(c.text, c.language, speed=speed, speaker_id=speaker_id) for c in chunks]
+        target_sample_rate = max(b.sample_rate for b in buffers)
+
         assembled_samples: List[np.ndarray] = []
-
-        for i, chunk in enumerate(chunks):
-            chunk_buf = self._synthesize_chunk_audio(chunk.text, chunk.language, speed=speed)
-
-            # Get raw float32 samples and trim acoustic silence
-            raw_samples = chunk_buf.samples
-            trimmed = trim_silence_samples(raw_samples, threshold=0.01)
-            assembled_samples.append(trimmed)
+        for chunk, chunk_buf in zip(chunks, buffers):
+            assembled_samples.append(trim_silence_samples(chunk_buf.resampled(target_sample_rate), threshold=0.01))
 
             # Add context-aware pause
             if chunk.pause_after > 0:
-                pause_len = int(target_sample_rate * chunk.pause_after)
-                silence_gap = np.zeros(pause_len, dtype=np.float32)
-                assembled_samples.append(silence_gap)
+                assembled_samples.append(np.zeros(int(target_sample_rate * chunk.pause_after), dtype=np.float32))
 
-        if assembled_samples:
-            final_samples = np.concatenate(assembled_samples)
-        else:
-            final_samples = np.zeros(0, dtype=np.float32)
-
+        final_samples = np.concatenate(assembled_samples)
         combined_buffer = AudioBuffer(final_samples, sample_rate=target_sample_rate)
+        if speaker_profile is not None:
+            combined_buffer = self._in_the_voice_of(speaker_profile, combined_buffer)
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         dur_sec = combined_buffer.duration_seconds
@@ -390,7 +393,7 @@ class MultilingualNeuralEngine:
         return MultilingualResult(
             text=clean_text,
             audio_buffer=combined_buffer,
-            sample_rate=target_sample_rate,
+            sample_rate=combined_buffer.sample_rate,
             duration_sec=dur_sec,
             elapsed_ms=elapsed_ms,
             rtf=rtf,

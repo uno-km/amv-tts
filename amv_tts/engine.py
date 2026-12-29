@@ -359,6 +359,8 @@ class TTSEngine:
                 kwargs["language"] = target_lang
             if resolved_profile is not None:
                 kwargs["speaker_profile"] = resolved_profile
+            if speaker_id is not None:
+                kwargs["speaker_id"] = speaker_id
             return multi_engine.synthesize(
                 clean_text,
                 output=output,

@@ -165,10 +165,10 @@ class ExpressiveEngine:
             else:
                 # Normal speech synthesis segment via base Sherpa engine
                 sub_res = self.base_engine.synthesize(token, speed=speed)
-                samples = sub_res.audio_buffer.samples
+                samples = sub_res.audio_buffer.resampled(self.sample_rate)
                 # Remove extra lead-in/out padding from sub-segments
-                trim_in = int(sub_res.sample_rate * 0.15)
-                trim_out = int(sub_res.sample_rate * 0.10)
+                trim_in = int(self.sample_rate * 0.15)
+                trim_out = int(self.sample_rate * 0.10)
                 if len(samples) > (trim_in + trim_out):
                     trimmed = samples[trim_in:-trim_out]
                 else:
@@ -178,7 +178,7 @@ class ExpressiveEngine:
         if not wave_segments:
             # Fallback to direct synthesis
             sub_res = self.base_engine.synthesize(clean_text, speed=speed)
-            full_samples = sub_res.audio_buffer.samples
+            full_samples = sub_res.audio_buffer.resampled(self.sample_rate)
         else:
             # Concatenate segments with gentle 15ms crossfade
             full_samples = np.concatenate(wave_segments)

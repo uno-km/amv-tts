@@ -47,6 +47,14 @@ class AudioBuffer:
             return 0.0
         return len(self.samples) / float(self.sample_rate)
 
+    def resampled(self, sample_rate: int) -> np.ndarray:
+        """The samples at another rate. Meant for a higher one: nothing is filtered before a reduction."""
+        if sample_rate == self.sample_rate or len(self.samples) == 0:
+            return self.samples
+        count = int(round(len(self.samples) * sample_rate / self.sample_rate))
+        at = np.arange(count) * (self.sample_rate / sample_rate)
+        return np.interp(at, np.arange(len(self.samples)), self.samples).astype(np.float32)
+
     def to_pcm16_bytes(self) -> bytes:
         """Convert float32 [-1.0, 1.0] samples into 16-bit signed integer bytes."""
         clean = np.nan_to_num(self.samples, nan=0.0, posinf=1.0, neginf=-1.0)

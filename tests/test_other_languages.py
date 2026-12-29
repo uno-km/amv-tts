@@ -3,9 +3,11 @@
 """Voices beside Korean and English: found after the installation, and read by the engine that was named."""
 from unittest.mock import MagicMock
 
+import numpy as np
 import pytest
 
 from amv_tts import engine, engine_multilingual, engine_sherpa, engine_sherpa_capi, installer
+from amv_tts.audio import AudioBuffer
 from amv_tts.engine_sherpa_capi import SherpaResidentManager, names_language
 from amv_tts.exceptions import TTSInferenceError, TTSModelLoadError
 
@@ -98,3 +100,52 @@ def test_the_device_name_is_the_real_one(monkeypatch):
     monkeypatch.setattr(hardware.platform, "machine", lambda: "x86_64")
     assert hardware.device_model_name() == "x86_64"
     hardware.device_model_name.cache_clear()
+
+
+class Voice:
+    """One second of a tone at the rate of the voice."""
+
+    def __init__(self, rate):
+        self.rate, self.asked = rate, []
+
+    def synthesize(self, text, speed=1.0, **options):
+        self.asked.append(options)
+        tone = np.sin(2 * np.pi * 200 * np.arange(self.rate) / self.rate).astype(np.float32)
+        return MagicMock(audio_buffer=AudioBuffer(tone, sample_rate=self.rate))
+
+
+def _pitch(audio):
+    spectrum = np.abs(np.fft.rfft(audio.samples))
+    return np.argmax(spectrum) * audio.sample_rate / len(audio.samples)
+
+
+@pytest.mark.parametrize("rate", [8000, 22050, 44100])
+def test_a_voice_keeps_its_speed_and_pitch(rate):
+    mesh = engine_multilingual.MultilingualNeuralEngine()
+    mesh.register_engine("zh", Voice(rate))
+    result = mesh.synthesize("你好", language="zh")
+    assert result.sample_rate == result.audio_buffer.sample_rate == rate
+    assert 0.95 < result.duration_sec < 1.5
+    assert _pitch(result.audio_buffer) == pytest.approx(200, abs=3)
+
+
+def test_voices_with_different_rates_are_joined_at_the_highest():
+    mesh = engine_multilingual.MultilingualNeuralEngine()
+    mesh.register_engine("zh", Voice(8000))
+    mesh.register_engine("en", Voice(24000))
+    result = mesh.synthesize("你好 hello", mode="stitch")
+    assert result.sample_rate == 24000
+    assert 1.9 < result.duration_sec < 3.0
+    assert _pitch(result.audio_buffer) == pytest.approx(200, abs=3)
+
+
+def test_speaker_number_and_profile_reach_the_voice(monkeypatch):
+    voice = Voice(8000)
+    with engine.TTSEngine(language="zh", engine_type="multilingual", device="cpu") as tts:
+        mesh = tts._get_multilingual_engine()
+        mesh.register_engine("zh", voice)
+        monkeypatch.setattr(mesh, "_in_the_voice_of", lambda profile, audio: (voice.asked.append(profile), audio)[1])
+        mesh.synthesize("你好", language="zh", speaker_id=7, speaker_profile="profile anna")
+        assert voice.asked == [{"speaker_id": 7}, "profile anna"]
+        tts.synthesize("你好", language="zh", speaker_id=9)
+        assert voice.asked[-1] == {"speaker_id": 9}

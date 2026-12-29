@@ -11,6 +11,8 @@
 - Reading a voice profile takes about a fifth of the time (42 instead of 224 ms on a Galaxy A35), with the same result.
 
 ### Fixed
+- Voices with another sample rate than 22,050 Hz were saved with the wrong speed and pitch when the language was found or given (`-l zh`: 2.8 times too fast, Supertonic for `ja`: half as fast). Every voice keeps its rate; pieces in several languages are joined at the highest one. Expressive tags had the same fault.
+- `--sid` had no effect for Chinese, Japanese, Hindi, Russian, Spanish, French, German and mixed texts, and `--profile` ended in a `TypeError` there.
 - `pip install "amv-tts[gpu]"` did not install `amv-device-sdk`, so every explicit GPU request stopped with an error. The extra now includes it, and the message names the right command.
 - After `amv-vision install` no speech could be made ("cannot locate symbol OrtGetApiBase"): python-onnxruntime replaces `libonnxruntime.so` in `$PREFIX/lib`. The engine has its libraries in a folder of this package now (`~/.local/share/amv-tts/lib`) and leaves files of other packages alone. Run `amv-tts install` once after the update.
 - `amv-tts install` ends with exit code 1 and names what failed; it said "INSTALLATION COMPLETE" without an engine or a voice. The self-test uses the voice that was installed and leaves no file behind.

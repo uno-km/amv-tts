@@ -333,7 +333,7 @@ class SherpaCapiSession:
         if native_sr > 0:
             self.sample_rate = native_sr
 
-    def synthesize(self, text: str, speed: float = 1.0) -> AudioBuffer:
+    def synthesize(self, text: str, speed: float = 1.0, speaker_id: Optional[int] = None) -> AudioBuffer:
         """Synthesize text directly into an AudioBuffer using resident in-memory model."""
         if self._is_closed or not self._handle:
             raise TTSInferenceError("Cannot synthesize: Sherpa C-API resident session is closed.")
@@ -346,7 +346,7 @@ class SherpaCapiSession:
         audio_ptr = self._cdll.SherpaOnnxOfflineTtsGenerate(
             self._handle,
             clean_text.encode("utf-8"),
-            0,
+            speaker_id or 0,
             float(speed),
         )
 
