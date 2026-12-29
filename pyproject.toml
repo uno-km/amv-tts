@@ -68,7 +68,7 @@ dependencies = ["numpy>=1.20.0"]
 # To enable GPU: pip install "amv-tts[gpu]"
 
 [project.optional-dependencies]
-gpu = ["amv-runtime>=2.9.0"]
+gpu = ["amv-runtime>=2.9.0", "amv-device-sdk>=0.2.1"]
 onnx = ["onnxruntime>=1.15.0"]
 neural = ["onnxruntime>=1.15.0"]
 dev = ["pytest>=7.0", "paramiko>=3.0"]

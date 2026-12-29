@@ -1,6 +1,7 @@
 # v2.0.5 — works next to amv-vision
 
 ### Fixed
+- `pip install "amv-tts[gpu]"` did not install `amv-device-sdk`, so every explicit GPU request stopped with an error. The extra now includes it, and the message names the right command.
 - After `amv-vision install` no speech could be made ("cannot locate symbol OrtGetApiBase"): python-onnxruntime replaces `libonnxruntime.so` in `$PREFIX/lib`. The engine has its libraries in a folder of this package now (`~/.local/share/amv-tts/lib`) and leaves files of other packages alone. Run `amv-tts install` once after the update.
 - `amv-tts install` ends with exit code 1 and names what failed; it said "INSTALLATION COMPLETE" without an engine or a voice. The self-test uses the voice that was installed and leaves no file behind.
 - An engine that you have built yourself is replaced only with `--force`.
