@@ -7,6 +7,7 @@
 - CLI: text that mixes Korean and English no longer fails with "No TTS voice engine available" when the voices are installed.
 - Error messages no longer suggest `-e dsp` or `install --tier high`, which do not exist.
 - Node: `import { load } from 'amv-tts'` works.
+- `load()` without a language uses the installed Korean or English voice; before, it reported that no voice was installed.
 - README: commands and examples rewritten to what the code does; the DSP formant engine and benchmark claims removed.
 
 ---
