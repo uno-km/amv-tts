@@ -38,7 +38,7 @@ amv-tts doctor
 
 `synth` is the default command. The language of a single-language text is detected; text that mixes Korean and English is read with the Korean voice. `--play` needs `termux-media-player` (`pkg install termux-api`) or `play-audio`. `speak` needs `termux-api` and the Termux:API app, and needs no model.
 
-`install --models` accepts `default` (ko, en, kokoro), `all`, or a comma separated list of `ko`, `en`, `kokoro`, `melo`, `supertonic`, `ja`, `zh`, `hi`, `ru`, `es`, `fr`, `de`. Kokoro is selected with `-e kokoro`, MeloTTS with `-e melo`. Synthesis in `ja`, `zh`, `hi`, `ru`, `es`, `fr` and `de` goes through `libsherpa-onnx-c-api.so` and has not been verified for this release.
+`install --models` accepts `default` (ko, en, kokoro), `all`, or a comma separated list of `ko`, `en`, `kokoro`, `melo`, `supertonic`, `ja`, `zh`, `hi`, `ru`, `es`, `fr`, `de`. Kokoro is selected with `-e kokoro`, MeloTTS with `-e melo`. `ja` installs Supertonic, which reads Japanese; the other languages have a voice of their own and go through `libsherpa-onnx-c-api.so`. For 2.1.0, `es`, `zh`, `hi` and `ja` were run on a Galaxy A53; `ru`, `fr` and `de` were not.
 
 ## Python
 

@@ -162,7 +162,7 @@ def test_sherpa_neural_engine_cluster_args_and_preflight(tmp_path):
 
             assert mock_verify.called
             assert mock_run.call_count >= 1
-            cmd = mock_run.call_args[0][0]
+            cmd = next(call[0][0] for call in mock_run.call_args_list if "getprop" not in call[0][0])
             assert "--rpc" in cmd
             rpc_idx = cmd.index("--rpc")
             assert cmd[rpc_idx + 1] == "192.0.2.11:50052,192.0.2.12:50052"

@@ -5,6 +5,7 @@ Expressive Presets & Non-Verbal Acoustic Tokens Audit Suite for amv-tts.
 Tests Fast, Balanced, Expressive, Ultra presets and [laugh], [sigh], [breath], [clears_throat] tags.
 """
 
+import contextlib
 import time
 import pytest
 import numpy as np
@@ -12,6 +13,14 @@ import amv_tts as tts
 from amv_tts.engine import QUALITY_PRESETS, load
 
 from amv_tts.exceptions import TTSModelLoadError, TTSInferenceError
+
+def test_a_preset_says_that_it_changes_nothing(caplog):
+    with pytest.raises(ValueError, match="Unknown preset"):
+        tts.TTSEngine(preset="loud")
+    with contextlib.suppress(TTSModelLoadError):
+        tts.TTSEngine(preset="ultra", engine_type="native").close()
+    assert "changes nothing" in caplog.text
+
 
 def test_all_four_presets_synthesis():
     try:
@@ -22,22 +31,22 @@ def test_all_four_presets_synthesis():
         t0 = time.perf_counter()
         with load(language="ko", preset=preset_name) as engine:
             res = engine.synthesize(f"현재 {preset_name} 품질 프리셋으로 음성을 합성 중입니다.")
-            assert res.preset == preset_name
-            assert res.sample_rate == QUALITY_PRESETS[preset_name]["sample_rate"]
+            # The voice sets the sample rate, not the preset.
+            assert res.sample_rate == 22050
             assert res.duration_sec > 0.3
             assert len(res.wav_bytes) > 1000
             print(f"\n[PASS PRESET: {preset_name:10s}] Duration={res.duration_sec:.2f}s | Latency={res.elapsed_ms:.1f}ms | Rate={res.sample_rate}Hz")
 
-def test_expressive_breath_and_laugh_tokens():
+def test_expressive_breath_and_laugh_tokens(tmp_path):
     try:
-        load(language="ko", preset="expressive")
+        load(language="ko", engine="expressive")
     except (TTSModelLoadError, TTSInferenceError):
         pytest.skip("Neural models not installed in local host environment")
     expressive_text = "[clears_throat] 으흠! 안녕하세요 [laugh] 하하하! 오늘 날씨가 참 좋습니다 [sigh] 휴... [breath]"
-    with load(language="ko", preset="expressive") as engine:
-        res = engine.synthesize(expressive_text, output="expressive_demo.wav")
+    with load(language="ko", engine="expressive") as engine:
+        res = engine.synthesize(expressive_text, output=str(tmp_path / "expressive_demo.wav"))
         assert res.duration_sec > 1.0
-        assert res.sample_rate == 24000
+        assert {"[laugh]", "[sigh]", "[breath]"} <= set(res.expressive_tags_detected)
         print(f"\n[PASS EXPRESSIVE SYNTHESIS] Synthesized in {res.elapsed_ms:.1f}ms | Duration={res.duration_sec:.2f}s")
 
 def test_tier4_expressive_engine_tags():

@@ -20,8 +20,9 @@ from typing import Optional, List, Dict, Any, Union
 from .audio import AudioBuffer
 from .exceptions import TTSModelLoadError, TTSInferenceError
 from . import engine_libs
-from .hardware import get_clean_execution_env
+from .hardware import device_model_name, get_clean_execution_env
 from .cluster import parse_cluster_rpc_spec, verify_rpc_cluster_nodes
+from .engine_sherpa_capi import names_language
 
 logger = logging.getLogger("amv_tts.engine_sherpa")
 
@@ -130,7 +131,7 @@ class SherpaNeuralEngine:
         else:
             from .hardware import get_unified_model_search_dirs
             search_dirs = list(get_unified_model_search_dirs("tts"))
-            search_dirs.extend([Path.home(), Path("/data/data/com.termux/files/home")])
+            search_dirs.append(Path.home())
             search_dirs.extend(self.STANDARD_MODEL_DIRS)
 
         # 1. Kokoro Model Search
@@ -239,8 +240,6 @@ class SherpaNeuralEngine:
                     target_subdirs.extend(["vits-mimic3-ko_KO-kss_low", "vits-ko-kss", "vits-mimic3-ko"])
                 elif norm_lang == "en":
                     target_subdirs.extend(["vits-piper-en_US-lessac-medium", "vits-piper-en_US-lessac-high", "vits-piper-en_US-amy-medium", "vits-en-lessac"])
-                elif norm_lang == "ja":
-                    target_subdirs.extend(["vits-piper-ja_JP-hina-medium", "vits-ja-hina"])
                 elif norm_lang == "zh":
                     target_subdirs.extend(["vits-zh-aishell3", "vits-zh"])
 
@@ -254,7 +253,7 @@ class SherpaNeuralEngine:
                 # Fallback: scan any subdirectory matching language tag
                 if not onnx_files:
                     for sub in sdir.iterdir():
-                        if sub.is_dir() and norm_lang in sub.name.lower():
+                        if sub.is_dir() and names_language(sub.name, norm_lang):
                             cand_onnx = list(sub.glob("*.onnx"))
                             if cand_onnx:
                                 chosen_dir = sub
@@ -450,7 +449,7 @@ class SherpaNeuralEngine:
                 rtf=rtf,
                 model_name=self.model_name,
                 backend=self.backend,
-                device_model=f"Cortex-A78_{self.threads}T",
+                device_model=device_model_name(),
             )
         finally:
             if os.path.exists(temp_wav):

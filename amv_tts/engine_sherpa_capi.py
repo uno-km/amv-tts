@@ -15,6 +15,7 @@ import atexit
 import ctypes
 import logging
 import os
+import re
 import shutil
 from pathlib import Path
 from typing import Optional, Dict, List, Any
@@ -160,6 +161,16 @@ class SherpaOnnxGeneratedAudio(ctypes.Structure):
 _CACHED_CDLL = None
 
 
+def names_language(folder: str, language: str) -> bool:
+    """Whether a voice folder is named after the language: "vits-piper-es_ES-..." for "es", but not "vits-..." for "it".
+
+    Kokoro, MeloTTS and Supertonic are other kinds of models with "en" or "zh" in their names; they have engines of their own.
+    """
+    if re.search("kokoro|melo|supertonic", folder.lower()):
+        return False
+    return re.search(rf"(^|[-_]){re.escape(language)}([-_]|$)", folder.lower()) is not None
+
+
 def find_sherpa_capi_library() -> Optional[str]:
     """Search standard library search locations for libsherpa-onnx-c-api."""
     override = os.environ.get("SHERPA_ONNX_C_API_LIB")
@@ -264,6 +275,8 @@ class SherpaCapiSession:
         provider: str = "cpu",
         model_type: str = "vits",
         voices_path: Optional[str] = None,
+        lexicon_path: str = "",
+        rule_fsts: str = "",
     ):
         self.language = language.lower()
         self.threads = threads
@@ -292,7 +305,12 @@ class SherpaCapiSession:
         else:  # vits / melo
             cfg.model.vits.model = model_path.encode("utf-8")
             cfg.model.vits.tokens = tokens_path.encode("utf-8")
-            cfg.model.vits.data_dir = data_dir.encode("utf-8")
+            if data_dir:
+                cfg.model.vits.data_dir = data_dir.encode("utf-8")
+            if lexicon_path:
+                cfg.model.vits.lexicon = lexicon_path.encode("utf-8")
+            if rule_fsts:
+                cfg.rule_fsts = rule_fsts.encode("utf-8")
             cfg.model.vits.noise_scale = 0.667
             cfg.model.vits.noise_scale_w = 0.8
             cfg.model.vits.length_scale = 1.0
@@ -415,9 +433,9 @@ class SherpaResidentManager:
         expected_names = {
             "ko": ["vits-mimic3-ko_KO-kss_low"],
             "en": ["vits-piper-en_US-lessac-medium", "vits-piper-en_US-lessac-high"],
-            "ja": ["vits-piper-ja_JP-hina-medium", "vits-piper-ja_JP-kokoro", "vits-ja_JP"],
+            "ja": ["vits-piper-ja_JP", "vits-ja_JP"],
             "zh": ["vits-zh-aishell3", "vits-zh_CN", "vits-piper-zh_CN"],
-            "hi": ["vits-piper-hi_IN-swara-medium", "vits-piper-hi_IN"],
+            "hi": ["vits-piper-hi_IN-priyamvada-medium", "vits-piper-hi_IN"],
             "ru": ["vits-piper-ru_RU-dmitri-medium", "vits-piper-ru_RU"],
             "es": ["vits-piper-es_ES-davefx-medium"],
             "fr": ["vits-piper-fr_FR-siwis-medium"],
@@ -438,7 +456,7 @@ class SherpaResidentManager:
             # Also search any subdirectory matching language name or code
             try:
                 for sub in sdir.iterdir():
-                    if sub.is_dir() and (lang in sub.name.lower() or any(exp.lower() in sub.name.lower() for exp in expected_names)):
+                    if sub.is_dir() and (names_language(sub.name, lang) or any(exp.lower() in sub.name.lower() for exp in expected_names)):
                         if sub not in candidates:
                             candidates.append(sub)
             except OSError:
@@ -461,11 +479,16 @@ class SherpaResidentManager:
                 if not espeak_dir.exists():
                     espeak_dir = cand.parent / "espeak-ng-data"
 
-                if tokens_file.exists() and espeak_dir.exists():
+                # Chinese voices bring a word list and number rules instead of espeak-ng-data.
+                lexicon = cand / "lexicon.txt"
+                if tokens_file.exists() and (espeak_dir.exists() or lexicon.exists()):
+                    rules = [str(cand / name) for name in ("phone.fst", "date.fst", "number.fst") if (cand / name).exists()]
                     return {
                         "model": str(onnx_model),
                         "tokens": str(tokens_file),
-                        "data_dir": str(espeak_dir),
+                        "data_dir": str(espeak_dir) if espeak_dir.exists() else "",
+                        "lexicon": str(lexicon) if lexicon.exists() else "",
+                        "rule_fsts": ",".join(rules),
                     }
 
         from .installer import OFFICIAL_NEURAL_MODELS
@@ -501,6 +524,8 @@ class SherpaResidentManager:
             model_path=assets["model"],
             tokens_path=assets["tokens"],
             data_dir=assets["data_dir"],
+            lexicon_path=assets["lexicon"],
+            rule_fsts=assets["rule_fsts"],
             language=lang,
             threads=threads,
             sample_rate=sample_rate,

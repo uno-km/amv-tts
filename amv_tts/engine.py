@@ -69,6 +69,11 @@ class TTSEngine:
     ):
         self.language = language.lower()
         self.preset = preset.lower()
+        if self.preset not in QUALITY_PRESETS:
+            raise ValueError(f"Unknown preset '{preset}'. Available: {', '.join(QUALITY_PRESETS)}")
+        if self.preset != "balanced":
+            logger.warning("preset '%s' changes nothing: the voice sets the sample rate. For [laugh], [sigh] and the like "
+                           "use the engine 'expressive'.", self.preset)
         self.requested_device = device.lower()
         self.requested_engine_type = engine_type.lower()
         self.model_path = model_path
@@ -102,6 +107,12 @@ class TTSEngine:
     def _bind_hardware(self):
         return bind_tts_hardware(self, self.requested_device)
 
+    def _engine_reads(self, *languages: str) -> bool:
+        """Whether the engine that was named with engine_type reads all these languages itself."""
+        if self.requested_engine_type == "supertonic":
+            return True
+        return self.requested_engine_type == "melo" and set(languages) <= {"zh", "en"}
+
     def _resolve_synth_engine(self):
         t = self.requested_engine_type
         from .script_classifier import normalize_language_code
@@ -120,7 +131,7 @@ class TTSEngine:
             )
 
         # Extended Languages (hi, ru, ja, zh, es, fr, de, ar) route to MultilingualNeuralEngine
-        if norm_lang in ("hi", "ru", "ja", "zh", "es", "fr", "de", "ar"):
+        if norm_lang in ("hi", "ru", "ja", "zh", "es", "fr", "de", "ar") and not self._engine_reads(norm_lang):
             return self._get_multilingual_engine()
 
         # Explicit Vulkan GPU MeloTTS Tier (Plan 1 NCNN Sliced / Plan 2 MNN Vulkan)
@@ -300,6 +311,8 @@ class TTSEngine:
         clean_text = text.strip() if text else ""
         if not clean_text:
             raise TTSInferenceError("Cannot synthesize empty text.")
+        if not 0.25 <= speed <= 4.0:
+            raise TTSInferenceError(f"speed must be a number from 0.25 to 4, got {speed}.")
 
         from .script_classifier import normalize_language_code
         target_lang = normalize_language_code(language or self.language)
@@ -329,8 +342,9 @@ class TTSEngine:
 
         is_sota_engine = self.requested_engine_type in ("cosyvoice", "cosyvoice2", "f5", "f5tts", "chattts", "sota")
 
+        # An engine that was asked for by name and that knows the languages keeps the text.
         should_route_multilingual = (
-            not is_sota_engine and (
+            not is_sota_engine and not self._engine_reads(target_lang, *detected_langs) and (
                 (self.requested_engine_type in ("multilingual", "codeswitch", "hybrid")) or
                 (self.requested_engine_type == "auto" and (is_mixed_text or self._multilingual_engine is not None)) or
                 (is_mixed_text and self.requested_engine_type != "native") or

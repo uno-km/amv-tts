@@ -23,6 +23,7 @@ from typing import Optional, List, Tuple
 from .audio import AudioBuffer
 from .engine_sherpa import SherpaNeuralEngine, SherpaResult
 from .exceptions import TTSInferenceError
+from .hardware import device_model_name
 
 logger = logging.getLogger("amv_tts.engine_expressive")
 
@@ -202,7 +203,7 @@ class ExpressiveEngine:
             rtf=rtf,
             model_name=self.model_name,
             backend=self.backend,
-            device_model=f"Cortex-A78_MaliG68_Expressive",
+            device_model=device_model_name(),
             expressive_tags_detected=detected_tags,
         )
 

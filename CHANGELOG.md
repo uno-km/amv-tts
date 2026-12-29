@@ -16,6 +16,14 @@
 - `amv-tts --version` works. Known errors are one message instead of a traceback (`AMV_TTS_TRACEBACK=1` shows it), and an engine whose libraries were damaged by another package names the repair.
 - `python -m amv_tts.cli` passes the exit code on.
 - The component protocol: status could not be written at all, and an instance was reported as started when none was.
+- Chinese could not be read: the voice was installed, but the engine asked for a file that this voice does not have.
+- Japanese and Hindi could not be installed; the addresses of both voices never existed. `ja` installs Supertonic now, `hi` another voice.
+- `-e supertonic` was ignored for texts in other languages than Korean and English and for mixed texts, `-e melo` for Chinese.
+- A voice folder was taken for a language when its name merely contained the two letters.
+- With Kokoro or MeloTTS installed and the English voice missing, one of these was started as an English voice and failed with an unreadable error. The message names the missing voice now.
+- A speed below 0.25 or above 4 is an error; negative values went to the engine.
+- `--preset` says that it changes nothing; it was accepted without a word. An unknown preset is an error in Python too.
+- `device_model` in the result is the name of the device. It was a fixed text with the processor of one phone.
 
 ---
 

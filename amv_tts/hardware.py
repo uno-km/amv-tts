@@ -7,8 +7,11 @@ and seamless fallback to Tier 1 DSP Formant / Tier 2 Native voice when running s
 """
 from __future__ import annotations
 
+import functools
 import importlib.util
 import logging
+import platform
+import subprocess
 from pathlib import Path
 import sys
 from typing import Optional, Tuple, Any
@@ -25,6 +28,18 @@ ERROR_AMEVA_TTS_E001 = (
     "  (Or run without GPU: amv-tts synth --device cpu -t \"...\")\n"
     "Documentation: https://ameva.pro/lib/tts/"
 )
+
+
+@functools.lru_cache(maxsize=1)
+def device_model_name() -> str:
+    """The model name that Android reports ("SM-A536N"), elsewhere the processor type."""
+    try:
+        done = subprocess.run(["getprop", "ro.product.model"], capture_output=True, text=True, timeout=5)
+        if done.returncode == 0 and done.stdout.strip():
+            return done.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return platform.machine() or "unknown"
 
 
 def _resolve_ameva_runtime() -> Optional[Any]:

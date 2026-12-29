@@ -62,7 +62,8 @@ def _main_impl():
         help="Synthesis engine tier (auto=Smart Routing, cosyvoice=Alibaba 0.5B DiT Flow, f5tts=Non-autoregressive DiT, chattts=Conversational Auto-regressive, vulkan=GPU NCNN, native=Android voice, neural=VITS C++)"
     )
     synth_parser.add_argument("-m", "--model", default=None, help="Path to model file or directory")
-    synth_parser.add_argument("-p", "--preset", default="balanced", choices=["fast", "balanced", "expressive", "ultra", "cinematic", "sota"])
+    synth_parser.add_argument("-p", "--preset", default="balanced", choices=["fast", "balanced", "expressive", "ultra", "cinematic", "sota"],
+                              help="Kept for older scripts; changes nothing, because the voice sets the sample rate")
     synth_parser.add_argument("-d", "--device", default="auto", choices=["auto", "gpu", "vulkan", "opencl", "cpu"], help="Compute target device")
     synth_parser.add_argument("-b", "--backend", dest="device", choices=["auto", "gpu", "vulkan", "opencl", "cpu"], help="Alias for --device")
     synth_parser.add_argument("--gpu", dest="device", action="store_const", const="gpu", help="Enable hardware GPU acceleration")

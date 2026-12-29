@@ -97,11 +97,12 @@ OFFICIAL_NEURAL_MODELS: Dict[str, Dict[str, str]] = {
         "description": "Supertonic 3 Ultra-Fast 31-Language Model (~128MB)",
     },
     "ja": {
-        "name": "vits-piper-ja_JP-hina-medium",
-        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ja_JP-hina-medium.tar.bz2",
-        "repo": "csukuangfj/vits-piper-ja_JP-hina-medium",
+        # No single-language voice exists for Japanese; Supertonic reads it.
+        "name": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11",
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+        "repo": "csukuangfj/sherpa-onnx-supertonic-3-tts-int8",
         "language_name": "Japanese",
-        "description": "Japanese VITS Piper Hina Medium ONNX Model (~50MB)",
+        "description": "Supertonic 3 multilingual model for Japanese (~128MB)",
     },
     "zh": {
         "name": "vits-zh-aishell3",
@@ -111,11 +112,11 @@ OFFICIAL_NEURAL_MODELS: Dict[str, Dict[str, str]] = {
         "description": "Chinese VITS AISHELL-3 Multi-Speaker ONNX Model (~65MB)",
     },
     "hi": {
-        "name": "vits-piper-hi_IN-swara-medium",
-        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-swara-medium.tar.bz2",
-        "repo": "csukuangfj/vits-piper-hi_IN-swara-medium",
+        "name": "vits-piper-hi_IN-priyamvada-medium",
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-priyamvada-medium.tar.bz2",
+        "repo": "csukuangfj/vits-piper-hi_IN-priyamvada-medium",
         "language_name": "Hindi",
-        "description": "Hindi VITS Piper Swara Medium ONNX Model (~55MB)",
+        "description": "Hindi VITS Piper Priyamvada Medium ONNX Model (~67MB)",
     },
     "ru": {
         "name": "vits-piper-ru_RU-dmitri-medium",

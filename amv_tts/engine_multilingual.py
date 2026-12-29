@@ -168,6 +168,17 @@ class MultilingualNeuralEngine:
             chunk_res = self._engines[lang].synthesize(text, speed=speed)
             return chunk_res.audio_buffer
 
+        # Japanese has no voice of its own in the catalogue; Supertonic reads it.
+        if lang == "ja" and not self.model_path_map.get(lang):
+            from .engine_sherpa import SherpaNeuralEngine
+            try:
+                engine = SherpaNeuralEngine(language=lang, threads=self.threads, sample_rate=self.sample_rate, model_type="supertonic")
+            except TTSModelLoadError:
+                logger.debug("No Supertonic model; looking for a Japanese voice of the user")
+            else:
+                self._engines[lang] = engine
+                return engine.synthesize(text, speed=speed).audio_buffer
+
         # 2. In-Memory Resident C-API Engine (Zero cold-start overhead)
         mgr = self._get_resident_manager()
         if mgr is not None:

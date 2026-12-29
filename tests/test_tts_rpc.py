@@ -104,7 +104,7 @@ def test_sherpa_engine_rpc_cmd_injection(tmp_path):
                 engine.synthesize("Test speech prompt")
 
             assert mock_run.call_count >= 1
-            cmd = mock_run.call_args[0][0]
+            cmd = next(call[0][0] for call in mock_run.call_args_list if "getprop" not in call[0][0])
             assert "--rpc" in cmd
             rpc_idx = cmd.index("--rpc")
             assert cmd[rpc_idx + 1] == "192.168.0.220:50052,192.168.0.253:50052"
