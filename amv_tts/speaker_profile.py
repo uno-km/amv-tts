@@ -261,8 +261,8 @@ class SpeakerProfileEngine:
         pitch_slice = signal[: min(len(signal), sr // 2)]
         min_lag = int(sr / 400)
         max_lag = int(sr / 70)
-        corr = np.correlate(pitch_slice, pitch_slice, mode="full")
-        corr = corr[len(corr) // 2 :]
+        n = len(pitch_slice)
+        corr = np.fft.irfft(np.abs(np.fft.rfft(pitch_slice, 2 * n)) ** 2)[:n]
         if len(corr) > max_lag:
             peak_lag = min_lag + np.argmax(corr[min_lag:max_lag])
             pitch_hz = float(sr / peak_lag) if peak_lag > 0 else 150.0

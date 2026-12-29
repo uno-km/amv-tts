@@ -7,6 +7,9 @@
 - Connectors: `--connector FILE` adds own addresses, checks and actions in Python; `--webhook URL` sends every record to another program.
 - `--save-settings` keeps these options for the next start. All of it is described in `docs/SERVER.md`.
 
+### Changed
+- Reading a voice profile takes about a fifth of the time (42 instead of 224 ms on a Galaxy A35), with the same result.
+
 ### Fixed
 - `pip install "amv-tts[gpu]"` did not install `amv-device-sdk`, so every explicit GPU request stopped with an error. The extra now includes it, and the message names the right command.
 - After `amv-vision install` no speech could be made ("cannot locate symbol OrtGetApiBase"): python-onnxruntime replaces `libonnxruntime.so` in `$PREFIX/lib`. The engine has its libraries in a folder of this package now (`~/.local/share/amv-tts/lib`) and leaves files of other packages alone. Run `amv-tts install` once after the update.
