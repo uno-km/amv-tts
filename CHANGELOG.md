@@ -5,6 +5,9 @@
 - `amv-tts install` ends with exit code 1 and names what failed; it said "INSTALLATION COMPLETE" without an engine or a voice. The self-test uses the voice that was installed and leaves no file behind.
 - An engine that you have built yourself is replaced only with `--force`.
 - A long text may take 10 minutes instead of one.
+- `amv-tts --version` works. Known errors are one message instead of a traceback (`AMV_TTS_TRACEBACK=1` shows it), and an engine whose libraries were damaged by another package names the repair.
+- `python -m amv_tts.cli` passes the exit code on.
+- The component protocol: status could not be written at all, and an instance was reported as started when none was.
 
 ---
 

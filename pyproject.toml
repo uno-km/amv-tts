@@ -10,7 +10,7 @@ readme = "README.pypi.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [
-    { name = "AOSF / uno-km", email = "zhfldk014745@naver.com" }
+    { name = "AOSF / uno-km", email = "amv.foundation.kr@gmail.com" }
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
