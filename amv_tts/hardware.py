@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Hardware abstraction gateway and dynamic ameva-runtime soft-dependency resolver for amv-tts.
+Hardware abstraction gateway and dynamic amv-runtime soft-dependency resolver for amv-tts.
 Provides strict Zero-Silent-Fallback [AMEVA-TTS-E001] compliance, hardware-agnostic routing,
 and seamless fallback to Tier 1 DSP Formant / Tier 2 Native voice when running standalone.
 """
@@ -18,12 +18,12 @@ from .exceptions import VulkanInitializationError
 logger = logging.getLogger("amv_tts.hardware")
 
 ERROR_AMEVA_TTS_E001 = (
-    "[FAIL-FAST] [ERROR: AMEVA-TTS-E001] GPU acceleration requires 'ameva-runtime' and provisioned Vulkan assets.\n"
+    "[FAIL-FAST] [ERROR: AMEVA-TTS-E001] GPU acceleration requires 'amv-runtime' and provisioned Vulkan assets.\n"
     "Cause: Hardware acceleration runtime or native Vulkan engine is not installed.\n"
     "Action Required: Run one-click provisioning via:\n"
     "  $ amv-tts install --tier high\n"
     "  (Or run without GPU: amv-tts synth -e dsp -t \"...\")\n"
-    "Documentation: https://uno-km.vercel.app/lib/tts/"
+    "Documentation: https://ameva.pro/lib/tts/"
 )
 
 
@@ -46,7 +46,7 @@ GPU_RUNTIME_MIN_VERSION = "2.0.0"
 
 
 def _require_gpu_runtime(requested_device: str) -> None:
-    """Stop with the shared AMU_ERR_RUNTIME_REQUIRED explanation unless ameva-runtime is usable.
+    """Stop with the shared AMU_ERR_RUNTIME_REQUIRED explanation unless amv-runtime is usable.
 
     Every explicit GPU request goes through here. There is no CPU fallback: the caller gets
     RuntimeRequiredError and the CLI exits with status 69.
@@ -56,13 +56,13 @@ def _require_gpu_runtime(requested_device: str) -> None:
         from ameva_device import AmevaRuntimeRequiredError, require_ameva_runtime
     except ImportError as exc:
         raise RuntimeRequiredError(
-            "[AMU_ERR_RUNTIME_REQUIRED] amv-tts: GPU execution (device='%s') needs ameva-runtime (AMUDA), "
-            "and the shared check library 'ameva-device-sdk' is missing from this installation.\n"
+            "[AMU_ERR_RUNTIME_REQUIRED] amv-tts: GPU execution (device='%s') needs amv-runtime (AMUDA), "
+            "and the shared check library 'amv-device-sdk' is missing from this installation.\n"
             "Nothing was run, and no CPU fallback was used.\n"
             "Install:\n"
-            "  pip install \"ameva-runtime>=%s\"\n"
-            "  npm install -g @ameva/runtime\n"
-            "  Releases and documentation: https://github.com/uno-km/ameva-runtime-releases\n"
+            "  pip install \"amv-runtime>=%s\"\n"
+            "  npm install -g amv-runtime\n"
+            "  Releases and documentation: https://github.com/uno-km/amv-runtime-releases\n"
             "To run on the CPU instead, use --device cpu.\n" % (requested_device, GPU_RUNTIME_MIN_VERSION)
         ) from exc
     try:
@@ -84,7 +84,7 @@ def _note_cpu_instead(reason: str) -> None:
         return
     _NOTED_CPU_REASONS.add(reason)
     sys.stderr.write("[amv-tts] GPU not used: %s. This run uses the CPU. "
-                     "To enable the GPU: pip install ameva-runtime (https://github.com/uno-km/ameva-runtime-releases)\n" % reason)
+                     "To enable the GPU: pip install amv-runtime (https://github.com/uno-km/amv-runtime-releases)\n" % reason)
     sys.stderr.flush()
 
 
@@ -106,11 +106,11 @@ def resolve_device_backend(
         _require_gpu_runtime(req_dev)
         raise VulkanInitializationError(
             "[FAIL-FAST] amv-tts has no OpenCL synthesis engine. "
-            "Use '--device vulkan' (needs ameva-runtime) or '--device cpu'."
+            "Use '--device vulkan' (needs amv-runtime) or '--device cpu'."
         )
     # Explicit GPU/Vulkan requested
     if req_dev in ("vulkan", "gpu") or req_eng in ("vulkan", "gpu", "ncnn"):
-        # Every explicit GPU request needs ameva-runtime (AMUDA); no CPU fallback.
+        # Every explicit GPU request needs amv-runtime (AMUDA); no CPU fallback.
         _require_gpu_runtime(req_dev if req_dev in ("vulkan", "gpu") else req_eng)
 
         # Check Vulkan doctor from ameva_runtime TtsAdapter
@@ -137,10 +137,10 @@ def resolve_device_backend(
         effective_eng = req_eng if req_eng not in ("auto", "gpu") else "vulkan"
         return "vulkan", effective_eng
 
-    # Auto mode: probe if ameva-runtime is available
+    # Auto mode: probe if amv-runtime is available
     if req_dev == "auto":
         if ameva_mod is None:
-            _note_cpu_instead("ameva-runtime (AMUDA) is not installed; operating in Tier 1 (Parametric DSP Formant) mode")
+            _note_cpu_instead("amv-runtime (AMUDA) is not installed; operating in Tier 1 (Parametric DSP Formant) mode")
             return "cpu", req_eng
 
         try:

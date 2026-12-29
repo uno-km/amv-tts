@@ -18,7 +18,7 @@ from amv_tts.exceptions import RuntimeRequiredError
 def main():
     """CLI entry point.
 
-    A GPU request without a usable ameva-runtime ends here with the shared explanation on stderr
+    A GPU request without a usable amv-runtime ends here with the shared explanation on stderr
     and exit status 69, whichever sub-command raised it.
     """
     from amv_tts.exceptions import RuntimeRequiredError
@@ -305,7 +305,7 @@ def _main_impl():
         from amv_tts.control import TTSControl
         dispatch_protocol(args, TTSControl())
     elif args.command in ("component", "model", "instance"):
-        print("[ERROR] ameva-component-sdk not installed.", file=sys.stderr)
+        print("[ERROR] amv-component-sdk not installed.", file=sys.stderr)
         sys.exit(1)
     else:
         parser.print_help()

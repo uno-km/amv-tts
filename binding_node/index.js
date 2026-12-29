@@ -125,5 +125,5 @@ except Exception as e:
 module.exports = {
     TTSEngine,
     load: (opts) => new TTSEngine(opts),
-    version: "0.1.0"
+    version: require("../package.json").version
 };

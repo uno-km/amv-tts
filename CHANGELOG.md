@@ -1,3 +1,12 @@
+# v2.0.4 (2026-12-29) — Exact version strings and current package names
+
+### Fixed
+- Installation hints name the packages that exist today: `amv-runtime`, `amv-cluster`, `amv-component-sdk`, `amv-device-sdk`.
+- The Node.js module reports the package version instead of `0.1.0`.
+- The documentation link in the GPU error points to ameva.pro.
+
+---
+
 # v2.0.0 (2026-11-04) — Python import name follows the amv-tts package name
 
 ### Changed

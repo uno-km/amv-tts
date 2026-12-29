@@ -39,7 +39,7 @@ def test_explicit_vulkan_fail_fast_when_disabled(monkeypatch):
         from ameva_runtime.doctor import DiagnosticReport
         from ameva_runtime.adapters import TtsAdapter
     except ImportError:
-        pytest.skip("ameva-runtime not installed in current environment")
+        pytest.skip("amv-runtime not installed in current environment")
     
     disabled_report = DiagnosticReport(
         device_name="None",

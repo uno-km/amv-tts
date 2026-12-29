@@ -28,10 +28,10 @@ fi
 # 2. Python Toolchain & Package Installation (pip)
 echo "[2/4] Installing Python SDK and CLI via pip..."
 pip install setuptools wheel
-if pip install ameva-runtime 2>/dev/null; then
-    echo "  -> ameva-runtime hardware diagnostics bound."
+if pip install amv-runtime 2>/dev/null; then
+    echo "  -> amv-runtime hardware diagnostics bound."
 else
-    echo "  -> ameva-runtime optional hardware acceleration bridge skipped."
+    echo "  -> amv-runtime optional hardware acceleration bridge skipped."
 fi
 pip install --no-build-isolation -e .
 

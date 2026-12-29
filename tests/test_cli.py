@@ -32,7 +32,7 @@ class TestCLIRouting(unittest.TestCase):
             "Hello world positional",
             output=unittest.mock.ANY,
             speed=1.0,
-            language="auto",
+            language="en",  # English text: the CLI passes the detected language
             mode="unified",
         )
 
@@ -51,7 +51,7 @@ class TestCLIRouting(unittest.TestCase):
             "Explicit flag text",
             output=unittest.mock.ANY,
             speed=1.0,
-            language="auto",
+            language="en",  # English text: the CLI passes the detected language
             mode="unified",
         )
 

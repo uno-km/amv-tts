@@ -92,7 +92,7 @@ class TTSEngine:
 
         self.backend = "auto"
 
-        # 2. Attempt ameva-runtime hardware binding if available
+        # 2. Attempt amv-runtime hardware binding if available
         self._binding_plan = self._bind_hardware()
 
         self.native_engine = NativeAndroidEngine(language=language)

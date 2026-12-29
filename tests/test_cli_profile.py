@@ -36,7 +36,7 @@ class TestCLIProfileRouting(unittest.TestCase):
             "Voice test",
             output=unittest.mock.ANY,
             speed=1.0,
-            language="auto",
+            language="en",  # English text: the CLI passes the detected language
             mode="unified",
             profile="custom_spk",
         )

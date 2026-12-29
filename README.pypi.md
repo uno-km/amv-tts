@@ -60,4 +60,4 @@ Apache-2.0 License. Copyright (c) 2026 Eunho Kim (@uno-km).
 - Enabled on-device zero-shot voice cloning and conversational prosody control.
 - Eliminated legacy sinusoidal fallback stubs in favor of strict fail-fast error reporting.
 - Added speaker profile and acoustic adaptor CLI commands.
-- Unified GPU neural vocoder dispatch through ameva-runtime HAL.
+- Unified GPU neural vocoder dispatch through amv-runtime HAL.
