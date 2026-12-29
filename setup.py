@@ -13,7 +13,7 @@ setup(
     license="Apache-2.0",
     url="https://github.com/uno-km/amv-tts",
     packages=find_packages(include=["amv_tts", "amv_tts.*"]),
-    python_requires=">=3.8",
+    python_requires=">=3.10",
     install_requires=[
         "numpy>=1.20.0",
     ],
