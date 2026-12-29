@@ -415,7 +415,7 @@ class SherpaNeuralEngine:
             if res.returncode != 0:
                 raise TTSInferenceError(
                     f"[FAIL-FAST] sherpa-onnx-offline-tts execution failed (code {res.returncode}):\n"
-                    f"{res.stderr.strip()}"
+                    f"{res.stderr.strip()}{engine_libs.repair_hint(res.stderr)}"
                 )
 
             if not os.path.exists(temp_wav) or os.path.getsize(temp_wav) == 0:

@@ -56,6 +56,13 @@ def is_stored(program: Path) -> bool:
         return False
 
 
+def repair_hint(stderr: str) -> str:
+    """What to do when the engine did not start because of a library of another package; empty otherwise."""
+    if "CANNOT LINK EXECUTABLE" not in stderr:
+        return ""
+    return "\nAnother package has replaced a library of this engine. Run 'amv-tts install' once: it repairs this."
+
+
 def environment(program: str, env: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     """The environment for an engine. A program from elsewhere, for example a build of the user, keeps its own."""
     env = dict(os.environ if env is None else env)

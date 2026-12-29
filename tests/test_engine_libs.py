@@ -98,3 +98,8 @@ def test_an_installation_that_failed_does_not_say_complete(monkeypatch, capsys, 
     assert stop.value.code == 1
     seen = capsys.readouterr()
     assert "COMPLETE" not in seen.out and "[ERROR]" in seen.err
+
+
+def test_repair_hint_only_for_link_errors():
+    assert "amv-tts install" in engine_libs.repair_hint('CANNOT LINK EXECUTABLE "x": cannot locate symbol "OrtGetApiBase"')
+    assert engine_libs.repair_hint("out of memory") == ""
