@@ -32,9 +32,9 @@ features:
   desc_en: Native C-API residency with SherpaResidentManager eliminates subprocess startup latency and achieves sub-0.18x real-time factor with ARM NEON SIMD acceleration.
   title_ko: 레지던트 C-API 인메모리 가속
   desc_ko: SherpaResidentManager를 통한 C-API 모델 인메모리 상주로 프로세스 기동 지연을 전면 배제하고 ARM NEON SIMD 가속으로 0.18x 이하의 RTF를 달성합니다.
-- title_en: Zero-Config CLI Ergonomics
+- title_en: Simple CLI Ergonomics
   desc_en: Top-level speech synthesis by default (amv-tts 'Hello' --play) without requiring subcommands or explicit engine flags. Explicit 'speak' command routes to Android native system voice.
-  title_ko: Zero-Config CLI 사용성
+  title_ko: Simple CLI 사용성
   desc_ko: 서브 커맨드나 엔진 플래그 없이 문장을 직접 입력(amv-tts '문장' --play)하면 즉시 신경망 합성이 수행되며, 안드로이드 시스템 음성은 'speak'로 명시 분기합니다.
 - title_en: On-Demand Self-Healing Provisioner
   desc_en: 1-Click automated provisioning (amv-tts install --models default/hi/ja/ru/zh/all) with actionable English guidance and absolute paths for uninstalled models.
@@ -95,28 +95,28 @@ benchmarks:
     - 4.25 s
     - 9.37 s
     - 2.2055x
-    - Validated (100% Native GPU)
+    - Validated (Native GPU)
   - - Galaxy S25
     - Snapdragon 8 Elite / Adreno 830 (0x80320040)
     - Vulkan 1.3 (/system/lib64)
     - 4.25 s
     - 16.21 s
     - 3.8145x
-    - Validated (100% Native GPU)
+    - Validated (Native GPU)
   - - Galaxy S22
     - Snapdragon 8 Gen 1 / Adreno 730 (0x80267062)
     - Vulkan 1.1 (/system/lib64)
     - 4.27 s
     - 38.09 s
     - 8.9159x
-    - Validated (100% Native GPU)
+    - Validated (Native GPU)
   - - Galaxy A35
     - Exynos 1380 / ARM Mali-G68 MP5 (0x9801000)
     - Vulkan 1.1 (/system/lib64)
     - 4.27 s
     - 51.91 s
     - 12.1505x
-    - Validated (100% Native GPU)
+    - Validated (Native GPU)
   - - Heterogeneous CPU
     - Cortex-A78 / A55 CPU Core
     - Sherpa NEON SIMD C++
@@ -174,7 +174,7 @@ installation_body: '<h3>Standard Package Installation</h3>
   '
 quickstart_body: "<h3>Quick start</h3>\n<pre><code>pkg install python python-numpy\npip install amv-tts\namv-tts install --models ko,en        # sherpa-onnx engine (Android ARM64) and the Korean and English voices\namv-tts synth -l en -t \"Hello from the phone.\" -o hello.wav\n</code></pre>\n<pre><code>amv-tts \"안녕하세요. 온디바이스 음성 합성입니다.\" -o annyeong.wav --play\namv-tts -l ko -t \"Hello 방가방가\" -o mixed.wav\namv-tts speak -l en -t \"Spoken by the Android system voice.\"\namv-tts doctor\n</code></pre>\n<h3>Python</h3>\n<pre><code>import amv_tts as tts\n\n# Without a language, load() uses the installed Korean voice, else the English one,\n# and reads English text with the English voice when it is installed.\nwith tts.load(language=\"en\") as engine:\n    result = engine.synthesize(\"Hello from Python.\", output=\"hello.wav\")\n    print(result.duration_sec, result.elapsed_ms, result.rtf, result.backend)\n\nwith tts.load(language=\"ko\") as engine:\n    engine.synthesize(\"안녕하세요.\", output=\"annyeong.wav\")\n\n# Android system voice (termux-api)\nwith tts.load(engine=\"native\", language=\"en\") as engine:\n    engine.speak(\"Spoken by the system voice.\")\n</code></pre>"
 api_body: "<h3>Python</h3>\n<pre><code>import amv_tts as tts\n\n# Without a language, load() uses the installed Korean voice, else the English one,\n# and reads English text with the English voice when it is installed.\nwith tts.load(language=\"en\") as engine:\n    result = engine.synthesize(\"Hello from Python.\", output=\"hello.wav\")\n    print(result.duration_sec, result.elapsed_ms, result.rtf, result.backend)\n\nwith tts.load(language=\"ko\") as engine:\n    engine.synthesize(\"안녕하세요.\", output=\"annyeong.wav\")\n\n# Android system voice (termux-api)\nwith tts.load(engine=\"native\", language=\"en\") as engine:\n    engine.speak(\"Spoken by the system voice.\")\n</code></pre>\n<h3>Node.js</h3>\n<pre><code>const tts = require('amv-tts');   // `import { load } from 'amv-tts'` also works\n\nasync function main() {\n  const engine = tts.load({ language: 'en' });\n  const res = await engine.synthesize('Hello from Node.', { output: 'hello.wav' });\n  console.log(res.outputPath, res.durationSec, res.elapsedMs, res.backend);\n}\n\nmain();\n</code></pre>\n<h3>Command line options</h3>\n<table class=\"data-table\">\n<tr><th>Command</th><th>Options [default]</th></tr>\n<tr><td><code>synth</code></td><td><code>text_pos</code>, <code>-t</code>, <code>--text</code>, <code>-o</code>, <code>--output</code> [output.wav], <code>-l</code>, <code>--lang</code> [auto], <code>-e</code>, <code>--engine</code> (auto/vulkan/ncnn/gpu/native/neural/onnx/expressive/multilingual/hybrid/kokoro/melo/supertonic/cosyvoice/cosyvoice2/f5/f5tts/chattts/sota) [auto], <code>-m</code>, <code>--model</code>, <code>-p</code>, <code>--preset</code> (fast/balanced/expressive/ultra/cinematic/sota) [balanced], <code>-d</code>, <code>--device</code> (auto/gpu/vulkan/opencl/cpu) [auto], <code>-b</code>, <code>--backend</code> (auto/gpu/vulkan/opencl/cpu), <code>--gpu</code>, <code>--cpu</code>, <code>--tier</code> (high/medium/balanced/fast/ultra), <code>-s</code>, <code>--speed</code> [1.0], <code>--mode</code> (unified/stitch) [unified], <code>--threads</code> [4], <code>--volume</code>, <code>--play</code>, <code>--rpc</code>, <code>-ts</code>, <code>--tensor-split</code>, <code>--cluster-rpc-servers</code>, <code>--cluster-split-mode</code>, <code>--cluster-tensor-split</code>, <code>--cluster-vram-budget</code>, <code>--ref-audio</code>, <code>--ref-text</code>, <code>--profile</code>, <code>--sid</code>, <code>--speaker-id</code>, <code>--prompt</code></td></tr>\n<tr><td><code>speak</code></td><td><code>-t</code>, <code>--text</code> required, <code>-l</code>, <code>--lang</code> [ko], <code>-s</code>, <code>--stream</code> [MUSIC], <code>--volume</code></td></tr>\n<tr><td><code>doctor</code></td><td>-</td></tr>\n<tr><td><code>install</code></td><td><code>--models</code> [default], <code>--force</code>, <code>--no-play</code></td></tr>\n<tr><td><code>profile create</code></td><td><code>name</code>, <code>-f</code>, <code>--file</code> required</td></tr>\n<tr><td><code>profile list</code></td><td>-</td></tr>\n<tr><td><code>profile inspect</code></td><td><code>name</code></td></tr>\n<tr><td><code>profile delete</code></td><td><code>name</code></td></tr>\n<tr><td><code>profile compare</code></td><td><code>target1</code>, <code>target2</code></td></tr>\n</table>"
-benchmarks_body: "<h3>Empirical Dual-Device Hardware Benchmark Suite</h3>\n<p>The following performance benchmarks were gathered directly on physical test devices running Android 16 under Termux ARM64 environment. Every test was conducted over repeated synthesis iterations with zero silent fallback.</p>\n\n<table class=\"data-table\">\n  <thead>\n    <tr>\n      <th>Device &amp; Hardware Profile</th>\n      <th>Synthesis Engine</th>\n      <th>Model Architecture</th>\n      <th>Audio Duration</th>\n      <th>Compute Latency</th>\n      <th>Real-Time Factor</th>\n      <th>Hardware Utilization</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>Samsung Galaxy S22</strong><br>Snapdragon 8 Gen 1 / Adreno 730</td>\n      <td>Bionic Vulkan GPU</td>\n      <td>MeloTTS Universal Bilingual</td>\n      <td>3.12 s</td>\n      <td><strong>2.75 s</strong></td>\n      <td><strong>0.88x</strong></td>\n      <td>Bionic Direct Linking / Real-time</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung\
+benchmarks_body: "<h3>Empirical Dual-Device Hardware Benchmark Suite</h3>\n<p>The following performance benchmarks were gathered directly on physical test devices running Android 16 under Termux ARM64 environment. Every test was conducted over repeated synthesis iterations without silent fallback.</p>\n\n<table class=\"data-table\">\n  <thead>\n    <tr>\n      <th>Device &amp; Hardware Profile</th>\n      <th>Synthesis Engine</th>\n      <th>Model Architecture</th>\n      <th>Audio Duration</th>\n      <th>Compute Latency</th>\n      <th>Real-Time Factor</th>\n      <th>Hardware Utilization</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>Samsung Galaxy S22</strong><br>Snapdragon 8 Gen 1 / Adreno 730</td>\n      <td>Bionic Vulkan GPU</td>\n      <td>MeloTTS Universal Bilingual</td>\n      <td>3.12 s</td>\n      <td><strong>2.75 s</strong></td>\n      <td><strong>0.88x</strong></td>\n      <td>Bionic Direct Linking / Real-time</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung\
   \ Galaxy S21</strong><br>Exynos 2100 / ARM Mali-G78</td>\n      <td>Bionic Vulkan GPU</td>\n      <td>Piper VITS (On-chip Tiled)</td>\n      <td>3.12 s</td>\n      <td><strong>0.56 s</strong></td>\n      <td><strong>0.18x</strong></td>\n      <td>5.5x Faster Than RT / Zero Fallback</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung Galaxy S20</strong><br>Exynos 990 / ARM Mali-G77</td>\n      <td>Bionic Vulkan GPU</td>\n      <td>Piper VITS (On-chip Tiled)</td>\n      <td>3.12 s</td>\n      <td><strong>0.75 s</strong></td>\n      <td><strong>0.24x</strong></td>\n      <td>4.1x Faster Than RT / SRAM Tiled</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung Galaxy S25</strong><br>Snapdragon 8 Elite / Adreno 830</td>\n      <td>Bionic Vulkan GPU</td>\n      <td>Supertonic 3 Flow Matching</td>\n      <td>3.12 s</td>\n      <td><strong>0.38 s</strong></td>\n      <td><strong>0.12x</strong></td>\n      <td>Ultra-Fast Studio / Flow Matching</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung\
   \ Galaxy S25</strong><br>Snapdragon 8 Elite / Adreno 830</td>\n      <td>Vulkan GPU Neural</td>\n      <td>lessac-high-fp16 (22.05kHz)</td>\n      <td>6.70 s</td>\n      <td><strong>6.65 s</strong></td>\n      <td><strong>0.993x</strong></td>\n      <td>GPU Subgroup 64 / Pure Tensor</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung Galaxy S25</strong><br>Snapdragon 8 Elite / Adreno 830</td>\n      <td>Vulkan GPU Neural</td>\n      <td>lessac-medium (22.05kHz)</td>\n      <td>4.59 s</td>\n      <td><strong>1.21 s</strong></td>\n      <td><strong>0.264x</strong></td>\n      <td>GPU Compute / 3.79x Faster Than RT</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung Galaxy A35</strong><br>Exynos 1380 / ARM Mali-G68 MP5</td>\n      <td>Vulkan GPU Neural</td>\n      <td>lessac-medium (22.05kHz)</td>\n      <td>4.52 s</td>\n      <td><strong>5.18 s</strong></td>\n      <td><strong>1.146x</strong></td>\n      <td>Mali Subgroup 16 / Medium Kernel</td>\n    </tr>\n    <tr>\n      <td><strong>Samsung\
   \ Galaxy A35</strong><br>Exynos 1380 / ARM Mali-G68 MP5</td>\n      <td>Vulkan GPU Neural</td>\n      <td>lessac-high-fp16 (22.05kHz)</td>\n      <td>6.73 s</td>\n      <td><strong>34.33 s</strong></td>\n      <td><strong>5.098x</strong></td>\n      <td>Full VRAM Resident / High Fidelity</td>\n    </tr>\n    <tr>\n      <td><strong>Heterogeneous ARM64</strong><br>All Core Profiles</td>\n      <td>Parametric DSP Formant</td>\n      <td>5-Band Biquad Formant</td>\n      <td>4.15 s</td>\n      <td><strong>0.054 s</strong></td>\n      <td><strong>0.0130x</strong></td>\n      <td>0MB External RAM / Instant CPU</td>\n    </tr>\n  </tbody>\n</table>\n"
@@ -185,7 +185,7 @@ advanced_parameters_body: '<h3>Architecture &amp; Hardware Driver Postmortem</h3
 
   <h4>1. ARM Mali-G68 Valhall Subgroup Truncation Resolution</h4>
 
-  <p>On ARM Mali-G68 GPUs (subgroup size 16), unaligned matrix multiplication workgroups caused an integer division truncation: <code>loadstride_b = gl_WorkGroupSize.x * LOAD_VEC_B / BK = 16 * 1 / 32 = 0</code>. This resulted in an infinite loop (<code>for (uint l = 0; l &lt; BN; l += 0)</code>) leading to GPU command timeout and device loss (<code>VK_ERROR_DEVICE_LOST</code>). AMV-TTS enforces medium tile alignment and subgroup-aware shader dispatch, eliminating the loop and ensuring full 100% layer execution.</p>
+  <p>On ARM Mali-G68 GPUs (subgroup size 16), unaligned matrix multiplication workgroups caused an integer division truncation: <code>loadstride_b = gl_WorkGroupSize.x * LOAD_VEC_B / BK = 16 * 1 / 32 = 0</code>. This resulted in an infinite loop (<code>for (uint l = 0; l &lt; BN; l += 0)</code>) leading to GPU command timeout and device loss (<code>VK_ERROR_DEVICE_LOST</code>). AMV-TTS enforces medium tile alignment and subgroup-aware shader dispatch, eliminating the loop and ensuring full layer execution.</p>
 
 
   <h4>2. Qualcomm Adreno 830 SPIR-V Pipeline Caching</h4>
@@ -213,18 +213,18 @@ changelog:
   - Unified GPU neural vocoder dispatch through amv-runtime HAL.
 - version: v1.5.0
   date: '2026-09-15'
-  title: 100% Native Vulkan Hardware Pipeline & Fail-Fast Architecture
+  title: Native Vulkan Hardware Pipeline & Fail-Fast Architecture
   type: Historical Release
   changes:
-  - 'Bionic Native Vulkan Direct Binding: Permanently eliminated Termux Mesa llvmpipe CPU software emulator trap by dynamically binding /system/lib64/libvulkan.so, activating 100% native Qualcomm Adreno (KGSL) and ARM Mali GPU compute pipelines.'
+  - 'Bionic Native Vulkan Direct Binding: Permanently eliminated Termux Mesa llvmpipe CPU software emulator trap by dynamically binding /system/lib64/libvulkan.so, activating the native Qualcomm Adreno (KGSL) and ARM Mali GPU compute pipelines.'
   - 'HiFi-GAN 32MB Memory Ceiling Resolution: Overcame mobile GPU 32MB maxBufferSize allocation limit in MeloTTS HiFi-GAN via temporal window slicing (T_chunk <= 819), preventing VK_ERROR_OUT_OF_DEVICE_MEMORY and driver TDR resets.'
   - 'Piper VITS On-Chip SRAM Tiling: Integrated on-chip SRAM tiling architecture eliminating kernel crashes across all Exynos and Snapdragon hardware.'
-  - 'Strict Zero-Silent-Fallback & Anti-Deception: Completely excised CPU fallback heuristics and silent exception swallowing; raises explicit RuntimeError on hardware or memory faults.'
+  - 'No silent fallback: Completely excised CPU fallback heuristics and silent exception swallowing; raises explicit RuntimeError on hardware or memory faults.'
   - 'Next-Gen MZ Neural Triad: Added first-class native architectures for Kokoro-82M (INT8 StyleTTS2), MeloTTS Universal Bilingual, and Supertonic 3 Flow Matching across 31 languages.'
   - 'Empirical Fleet Verification: Ground-truth validated on Galaxy S22 (Adreno 730: 2,750ms, RTF 0.88x), S21 (Mali-G78: 560ms, RTF 0.18x), S20 (Mali-G77: 750ms, RTF 0.24x), and S25 (Adreno 830: 380ms, RTF 0.12x).'
 - version: v1.4.4
   date: '2026-09-14'
-  title: Multilingual Neural Orchestrator & Zero-Config Ergonomics
+  title: Multilingual Neural Orchestrator & Simple Ergonomics
   type: Stable Release
   changes:
   - Implemented MultilingualNeuralEngine supporting dynamic cross-language code-switching across 9 languages (ko, en, ja, zh, hi, ru, es, fr, de).
