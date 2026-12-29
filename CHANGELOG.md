@@ -1,4 +1,11 @@
-# v2.0.5 — works next to amv-vision
+# v2.1.0 (2026-12-30) — a server with access control, records and connectors
+
+### Added
+- `amv-tts serve`: a server for other programs and a small page in the browser. `POST /v1/audio/speech`, the address of OpenAI: text in, WAV out.
+- It listens on this device only; `--network on|off` opens it to other devices or closes it. `--api-key` (`auto` makes one), `--allow`, `--block` and `--rate-limit` say who may use it.
+- The terminal shows who connects and what they do, with a summary at the end. The same records are kept in a folder (`--log-dir`, `--log-days`, `--log-max-mb`); `--access-log off|short|full` and `--log-content` set how much.
+- Connectors: `--connector FILE` adds own addresses, checks and actions in Python; `--webhook URL` sends every record to another program.
+- `--save-settings` keeps these options for the next start. All of it is described in `docs/SERVER.md`.
 
 ### Fixed
 - `pip install "amv-tts[gpu]"` did not install `amv-device-sdk`, so every explicit GPU request stopped with an error. The extra now includes it, and the message names the right command.

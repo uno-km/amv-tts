@@ -82,7 +82,8 @@ def test_multilingual_engine_unified_mode():
     assert result.duration_sec > 0.0
 
 
-def test_zero_silent_fallback_on_unprovisioned_language():
+def test_zero_silent_fallback_on_unprovisioned_language(monkeypatch):
+    monkeypatch.setattr("amv_tts.hardware.get_unified_model_search_dirs", lambda *a, **k: [])  # also where voices are installed
     engine = MultilingualNeuralEngine(sample_rate=22050)
     mock_ko = MockSubEngine("ko", sample_rate=22050)
     engine.register_engine("ko", mock_ko)

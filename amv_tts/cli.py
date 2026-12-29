@@ -37,7 +37,7 @@ def main():
 
 def _main_impl():
     # Route to default subcommand 'synth' if no recognized subcommand is given
-    KNOWN_COMMANDS = {"synth", "speak", "doctor", "install", "profile", "component", "model", "instance"}
+    KNOWN_COMMANDS = {"synth", "speak", "serve", "doctor", "install", "profile", "component", "model", "instance"}
     raw_args = sys.argv[1:]
     if raw_args and raw_args[0] not in KNOWN_COMMANDS and raw_args[0] not in ("-h", "--help", "-v", "--version"):
         sys.argv.insert(1, "synth")
@@ -91,6 +91,16 @@ def _main_impl():
     speak_parser.add_argument("-l", "--lang", default="ko", help="Language code (ko, en)")
     speak_parser.add_argument("-s", "--stream", default="MUSIC", help="Audio stream (MUSIC, NOTIFICATION, ALARM)")
     speak_parser.add_argument("--volume", type=int, default=None, help="Set Android media volume (1 to 15)")
+
+    serve_parser = subparsers.add_parser("serve", help="Start a server: text in, WAV out (POST /v1/audio/speech) and a small page")
+    serve_parser.add_argument("--host", default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; see --network)")
+    serve_parser.add_argument("--port", type=int, default=8770, help="Port (default: 8770)")
+    serve_parser.add_argument("-e", "--engine", default="auto", choices=["auto", "vulkan", "native", "neural", "multilingual"], help="Synthesis engine (default: auto)")
+    serve_parser.add_argument("-m", "--model", default=None, help="Path to model file or directory")
+    serve_parser.add_argument("-d", "--device", default="auto", choices=["auto", "gpu", "vulkan", "opencl", "cpu"], help="Compute target device")
+    serve_parser.add_argument("--threads", type=int, default=4, help="Compute worker threads")
+    from ._serverkit import add_server_options
+    add_server_options(serve_parser)
 
     # 3. Doctor (Diagnostics)
     subparsers.add_parser("doctor", help="Run 12-stage Vulkan GPU hardware diagnostics")
@@ -207,6 +217,16 @@ def _main_impl():
                     subprocess.run(["termux-media-player", "play", out_path], check=False)
                 elif shutil.which("play-audio"):
                     subprocess.run(["play-audio", out_path], check=False)
+
+    elif args.command == "serve":
+        from ._serverkit import ServerOptionError, ServerOptions
+        from .server import serve
+        try:
+            serve(args.host, args.port, ServerOptions.from_args("amv-tts", args),
+                  engine=args.engine, model=args.model, device=args.device, threads=args.threads)
+        except (ServerOptionError, OSError, OverflowError) as error:
+            print(f"[ERROR] The server did not start: {error}", file=sys.stderr)
+            sys.exit(2)
 
     elif args.command == "speak":
         with load(language=args.lang) as engine:

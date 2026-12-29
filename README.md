@@ -83,6 +83,10 @@ main();
 
 Set `PYTHON_BIN` if `python3` (`py` on Windows) is not the interpreter that has `amv-tts`.
 
+## Server
+
+`amv-tts serve` turns text into speech for other programs and for a small page in the browser: `http://127.0.0.1:8770/`. It serves this device only. `--network --api-key auto` opens it to other devices with a key. The terminal and a folder record who connects and what they do, and `--connector my_file.py` or `--webhook URL` add your own functions. Requests and all options: `docs/SERVER.md` in the repository, or `amv-tts serve --help`.
+
 ## GPU, voice profiles and other engines
 
 - `--device vulkan` (or `-e vulkan`) is an English-only engine. It needs `amv-runtime` (`pip install "amv-tts[gpu]"`, then `ameva install --modality tts`) and a Piper NCNN voice model, which `amv-tts install` does not download. Without them it stops with an error.
