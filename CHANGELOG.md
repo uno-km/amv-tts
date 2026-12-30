@@ -1,4 +1,4 @@
-# v2.1.0 (2026-12-30) — a server with access control, records and connectors
+# v2.1.0 (2026-12-31) — a server with access control, records and connectors
 
 ### Added
 - `amv-tts serve`: a server for other programs and a small page in the browser. `POST /v1/audio/speech`, the address of OpenAI: text in, WAV out.
